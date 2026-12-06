@@ -1,0 +1,86 @@
+<view class="page-shell settings-page">
+  <view wx:if="{{error}}" class="error-banner">{{error}}</view>
+  <view wx:if="{{loading}}" class="loading-text">正在打开空间抽屉…</view>
+
+  <block wx:elif="{{space}}">
+    <view class="settings-heading">
+      <text class="eyebrow">SPACE SETTINGS</text>
+      <view class="display-title">{{space.name}}</view>
+      <view class="muted">{{space.type === 'personal' ? '永久私密，只属于你。' : '成员共享空间里的全部清单。'}}</view>
+    </view>
+
+    <view wx:if="{{space.type === 'shared'}}" class="settings-section">
+      <view class="settings-section__heading">
+        <view>
+          <text class="eyebrow">MEMBERS</text>
+          <view class="settings-section__title">共同记录的人</view>
+        </view>
+        <text class="muted">{{members.length}} 人</text>
+      </view>
+      <view class="member-list paper-card">
+        <button
+          wx:for="{{members}}"
+          wx:key="userId"
+          class="member-row"
+          data-id="{{item.userId}}"
+          bindtap="manageMember"
+        >
+          <view class="member-row__avatar">{{item.initial}}</view>
+          <view class="member-row__body">
+            <view>{{item.displayName}}</view>
+            <view class="muted">{{item.role === 'owner' ? '空间所有者' : '共同成员'}}</view>
+          </view>
+          <text wx:if="{{isOwner && item.role !== 'owner'}}" class="member-row__more">···</text>
+        </button>
+      </view>
+      <button wx:if="{{isOwner && invite}}" class="invite-card" open-type="share">
+        <view>
+          <text class="eyebrow">PRIVATE INVITE</text>
+          <view class="invite-card__title">邀请家人或伴侣加入 ↗</view>
+          <view class="muted">邀请 7 天有效，加入前会再次确认。</view>
+        </view>
+        <text class="invite-card__seal">邀</text>
+      </button>
+      <button wx:if="{{isOwner && invite}}" class="revoke-button" bindtap="revokeInvite">换一张新的邀请卡</button>
+    </view>
+
+    <view class="settings-section">
+      <view class="settings-section__heading">
+        <view>
+          <text class="eyebrow">COLLECTIONS</text>
+          <view class="settings-section__title">清单册</view>
+        </view>
+        <text class="muted">固定 6 类</text>
+      </view>
+      <view class="settings-list paper-card">
+        <view
+          wx:for="{{lists}}"
+          wx:key="_id"
+          class="settings-list__row"
+        >
+          <text class="settings-list__icon">{{item.verb}}</text>
+          <text class="settings-list__name">{{item.name}}</text>
+          <text class="muted">{{item.pendingCount}} 件</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{isOwner && recycleItems.length}}" class="settings-section">
+      <view class="settings-section__heading">
+        <view>
+          <text class="eyebrow">RECYCLE BIN</text>
+          <view class="settings-section__title">最近删除</view>
+        </view>
+      </view>
+      <view class="recycle-list paper-card">
+        <view wx:for="{{recycleItems}}" wx:key="_id" class="recycle-row">
+          <text class="recycle-row__title">{{item.title}}</text>
+          <button class="text-button" data-id="{{item._id}}" bindtap="restoreItem">恢复</button>
+        </view>
+      </view>
+    </view>
+
+    <button wx:if="{{space.type === 'shared' && !isOwner}}" class="danger-button" bindtap="leaveSpace">离开这个空间</button>
+    <button wx:if="{{space.type === 'shared' && isOwner}}" class="danger-button" bindtap="deleteSpace">删除这个共享空间</button>
+  </block>
+</view>

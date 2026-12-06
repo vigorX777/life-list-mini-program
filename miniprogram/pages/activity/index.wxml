@@ -1,0 +1,35 @@
+<view class="page-shell activity-page">
+  <view wx:if="{{error}}" class="error-banner">{{error}}</view>
+  <view class="activity-heading">
+    <text class="eyebrow">SHARED MOMENTS</text>
+    <view class="display-title">最近动态</view>
+    <view class="muted">{{currentSpace ? currentSpace.name : ''}} · 协作变化只留在这里，不打扰微信。</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-text">正在整理共同的足迹…</view>
+  <view wx:elif="{{activities.length}}" class="timeline">
+    <button
+      wx:for="{{activities}}"
+      wx:key="_id"
+      class="timeline-entry"
+      data-target-type="{{item.targetType}}"
+      data-target-id="{{item.targetId}}"
+      bindtap="openTarget"
+    >
+      <view class="timeline-entry__rail">
+        <text class="timeline-entry__dot"></text>
+      </view>
+      <view class="timeline-entry__content paper-card">
+        <view><text class="timeline-entry__actor">{{item.actorName}}</text> {{item.actionLabel}}</view>
+        <view wx:if="{{item.targetTitle}}" class="timeline-entry__target">「{{item.targetTitle}}」</view>
+        <view class="timeline-entry__date">{{item.createdAtLabel}}</view>
+      </view>
+    </button>
+  </view>
+  <view wx:else class="empty-state paper-card">
+    <text class="empty-state__mark">···</text>
+    <view>还没有共同动态</view>
+    <view class="muted">每一次记录和完成，都会成为这里的一行。</view>
+  </view>
+</view>
+

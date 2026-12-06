@@ -1,0 +1,46 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/list/index",
+    "pages/item-edit/index",
+    "pages/item-detail/index",
+    "pages/calendar/index",
+    "pages/completed/index",
+    "pages/activity/index",
+    "pages/space-settings/index",
+    "pages/invite/index",
+    "pages/reminders/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#f2ecdf",
+    "navigationBarTitleText": "人生清单",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f2ecdf"
+  },
+  "tabBar": {
+    "color": "#777064",
+    "selectedColor": "#b8442f",
+    "backgroundColor": "#fbf7ee",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "清单"
+      },
+      {
+        "pagePath": "pages/calendar/index",
+        "text": "日历"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}
+

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "openapi": [
+      "subscribeMessage.send"
+    ]
+  },
+  "triggers": [
+    {
+      "name": "dispatch-every-minute",
+      "type": "timer",
+      "config": "0 * * * * * *"
+    }
+  ]
+}
+

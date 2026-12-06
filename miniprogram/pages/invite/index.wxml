@@ -1,0 +1,28 @@
+<view class="page-shell invite-page">
+  <view wx:if="{{loading}}" class="loading-text">正在拆开邀请卡…</view>
+  <view wx:elif="{{error}}" class="invalid-invite paper-card">
+    <text class="invalid-invite__mark">×</text>
+    <view class="display-title">邀请已经失效</view>
+    <view class="muted">{{error}}</view>
+    <button class="primary-button" bindtap="cancel">回到我的清单</button>
+  </view>
+
+  <block wx:elif="{{invite}}">
+    <view class="invite-letter paper-card">
+      <text class="eyebrow">PRIVATE INVITATION</text>
+      <view class="invite-letter__title">一起把想做的事，<br />慢慢变成回忆。</view>
+      <view class="invite-letter__space">{{invite.spaceName}}</view>
+      <view class="invite-letter__from">{{invite.ownerName}} 邀请你加入</view>
+      <view class="invite-letter__seal">邀</view>
+      <view class="invite-letter__notice">加入后，你可以查看并编辑这个空间里的全部清单。空间不公开，也不会出现在搜索中。</view>
+    </view>
+
+    <view class="join-form">
+      <label class="field-label">大家怎么称呼你</label>
+      <input class="field-input" value="{{displayName}}" maxlength="12" placeholder="输入一个称呼" bindinput="updateName" />
+      <button class="primary-button" loading="{{joining}}" disabled="{{joining}}" bindtap="join">确认加入空间</button>
+      <button class="text-button" bindtap="cancel">暂时不加入</button>
+    </view>
+  </block>
+</view>
+

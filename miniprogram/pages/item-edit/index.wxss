@@ -1,0 +1,136 @@
+.editor-heading {
+  margin: 16rpx 0 42rpx;
+}
+
+.editor-heading .display-title {
+  margin: 12rpx 0 20rpx;
+}
+
+.editor-form {
+  padding: 36rpx 30rpx;
+}
+
+.title-input {
+  width: 100%;
+  height: 88rpx;
+  padding: 0 0 14rpx;
+  border-bottom: 2rpx solid var(--ink);
+  font-family: "Songti SC", serif;
+  font-size: 38rpx;
+  font-weight: 700;
+  line-height: 74rpx;
+}
+
+.field-label--spaced {
+  margin-top: 40rpx;
+}
+
+.collection-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14rpx;
+}
+
+.collection-option {
+  position: relative;
+  display: flex;
+  min-height: 188rpx;
+  padding: 22rpx;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  overflow: hidden;
+  border: 2rpx solid var(--line);
+  border-radius: 8rpx 8rpx 34rpx 8rpx;
+  text-align: left;
+}
+
+.collection-option--selected {
+  box-shadow: inset 0 0 0 5rpx var(--cinnabar), 0 12rpx 24rpx rgba(37, 35, 31, 0.12);
+}
+
+.collection-visual--watch { background: #393733; color: #fbf7ee; border-color: #393733; }
+.collection-visual--go { background: #c9d0bd; border-color: #aeb9a1; }
+.collection-visual--eat { background: #e4cf9e; border-color: #cfb973; }
+.collection-visual--learn { background: #bfcfca; border-color: #9eb7b1; }
+.collection-visual--play { background: #d6caa7; border-color: #bdb088; }
+.collection-visual--wish { background: #dfc2b2; border-color: #cda895; }
+
+.collection-option__sticker {
+  position: absolute;
+  right: -8rpx;
+  top: 2rpx;
+  width: 134rpx;
+  height: 134rpx;
+  opacity: 0.5;
+}
+
+.collection-option__verb,
+.collection-option__name,
+.collection-option__hint,
+.collection-option__check { position: relative; z-index: 1; }
+
+.collection-option__verb {
+  position: absolute;
+  left: 22rpx;
+  top: 16rpx;
+  font-family: "Songti SC", serif;
+  font-size: 46rpx;
+}
+
+.collection-option__check {
+  position: absolute;
+  right: 16rpx;
+  top: 14rpx;
+  padding: 5rpx 10rpx;
+  border-radius: 999rpx;
+  background: var(--cinnabar);
+  color: white;
+  font-size: 18rpx;
+}
+
+.collection-option__name {
+  width: 100%;
+  overflow: hidden;
+  font-family: "Songti SC", serif;
+  font-size: 27rpx;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collection-option__hint {
+  width: 100%;
+  margin-top: 4rpx;
+  overflow: hidden;
+  color: rgba(37, 35, 31, 0.62);
+  font-size: 18rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collection-visual--watch .collection-option__hint { color: rgba(251, 247, 238, 0.66); }
+
+.character-count {
+  margin-top: 8rpx;
+  color: var(--muted);
+  font-size: 20rpx;
+  text-align: right;
+}
+
+.date-field {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 42rpx;
+}
+
+.date-field__hint {
+  margin-bottom: 14rpx;
+  font-size: 21rpx;
+}
+
+.save-button {
+  width: 100%;
+  margin-top: 28rpx;
+}

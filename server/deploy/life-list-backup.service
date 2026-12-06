@@ -1,0 +1,13 @@
+[Unit]
+Description=Life List PostgreSQL backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/life-list
+Environment=BACKUP_ROOT=/opt/life-list/backups
+Environment=COMPOSE_ROOT=/opt/life-list
+ExecStart=/opt/life-list/scripts/backup.sh

@@ -1,0 +1,88 @@
+<view class="page-shell profile-page">
+  <view wx:if="{{setupRequired}}" class="setup-banner">
+    <view class="setup-banner__title">还差自建后端登录配置</view>
+    <view class="muted">配置 HTTPS API 与微信 AppSecret 后，这里会显示真实用户和空间。</view>
+  </view>
+  <view wx:elif="{{error}}" class="error-banner">{{error}}</view>
+  <view wx:if="{{loading}}" class="loading-text">正在找到你的档案…</view>
+
+  <block wx:elif="{{user}}">
+    <view class="profile-card paper-card">
+      <view class="profile-card__folio">PERSONAL FOLIO</view>
+      <view class="profile-card__avatar">{{user.initial}}</view>
+      <view class="profile-card__name">{{user.displayName || '还没有称呼'}}</view>
+      <button class="text-button" bindtap="startEditName">修改称呼</button>
+      <view class="profile-card__stats">
+        <view class="profile-card__stat"><text class="profile-card__stat-value">{{spaces.length}}</text><text class="profile-card__stat-label">参与空间</text></view>
+        <view class="profile-card__stat profile-card__stat--divided"><text class="profile-card__stat-value">{{pendingReminderCount}}</text><text class="profile-card__stat-label">待确认提醒</text></view>
+      </view>
+    </view>
+
+    <button class="reminder-entry paper-card" bindtap="openReminders">
+      <view class="reminder-entry__clock">◷</view>
+      <view class="reminder-entry__body">
+        <view>提醒中心</view>
+        <view class="muted">确认别人为你提出的提醒</view>
+      </view>
+      <text class="reminder-entry__badge">{{pendingReminderCount || '↗'}}</text>
+    </button>
+
+    <view class="profile-section">
+      <view class="profile-section__heading">
+        <view><text class="eyebrow">MY SPACES</text><view class="profile-section__title">我的空间</view></view>
+        <button class="text-button" bindtap="showSpaceDialog">新空间 ＋</button>
+      </view>
+      <view class="profile-spaces paper-card">
+        <button wx:for="{{spaces}}" wx:key="_id" class="profile-space" data-id="{{item._id}}" bindtap="openSpace">
+          <view class="profile-space__mark">{{item.type === 'personal' ? '私' : '共'}}</view>
+          <view class="profile-space__body">
+            <view>{{item.name}}</view>
+            <view class="muted">{{item.type === 'personal' ? '仅自己可见' : item.memberCount + ' 位成员'}}</view>
+          </view>
+          <text>↗</text>
+        </button>
+      </view>
+    </view>
+
+    <view class="profile-section profile-section--policy">
+      <button class="policy-row" bindtap="showPrivacy"><text>数据与隐私说明</text><text>↗</text></button>
+      <button class="policy-row policy-row--danger" bindtap="deleteAccount"><text>注销账号</text><text>↗</text></button>
+    </view>
+
+    <view wx:if="{{deletedSpaces.length}}" class="profile-section">
+      <text class="eyebrow">RECENTLY DELETED</text>
+      <view class="profile-section__title">30 天内可恢复</view>
+      <view class="profile-spaces paper-card">
+        <view wx:for="{{deletedSpaces}}" wx:key="_id" class="profile-space">
+          <view class="profile-space__mark">删</view>
+          <view class="profile-space__body"><view>{{item.name}}</view><view class="muted">已从成员空间列表隐藏</view></view>
+          <button class="text-button" data-id="{{item._id}}" bindtap="restoreSpace">恢复</button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:if="{{editingName}}" class="dialog-mask" bindtap="cancelEditName">
+    <view class="name-dialog paper-card" catchtap="noop">
+      <text class="eyebrow">DISPLAY NAME</text>
+      <view class="name-dialog__title">大家怎么称呼你</view>
+      <input class="field-input" value="{{displayName}}" maxlength="12" bindinput="updateName" focus />
+      <view class="name-dialog__actions">
+        <button class="secondary-button" bindtap="cancelEditName">取消</button>
+        <button class="primary-button" bindtap="saveName">保存称呼</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showCreateSpace}}" class="dialog-mask" bindtap="hideSpaceDialog">
+    <view class="name-dialog paper-card" catchtap="noop">
+      <text class="eyebrow">NEW SHARED SPACE</text>
+      <view class="name-dialog__title">给共同生活留一个抽屉</view>
+      <input class="field-input" value="{{newSpaceName}}" maxlength="20" placeholder="例如：我们的周末" bindinput="updateSpaceName" focus />
+      <view class="name-dialog__actions">
+        <button class="secondary-button" bindtap="hideSpaceDialog">取消</button>
+        <button class="primary-button" bindtap="createSpace">创建空间</button>
+      </view>
+    </view>
+  </view>
+</view>

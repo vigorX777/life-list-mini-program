@@ -1,0 +1,49 @@
+<view class="page-shell completed-page">
+  <view wx:if="{{error}}" class="error-banner">{{error}}</view>
+  <view class="archive-heading">
+    <text class="eyebrow">THINGS WE LIVED</text>
+    <view class="display-title">完成档案</view>
+    <view class="muted">{{currentSpace ? currentSpace.name : ''}} · 做过的事情，不该悄悄消失。</view>
+  </view>
+
+  <scroll-view wx:if="{{lists.length}}" class="filter-strip" scroll-x show-scrollbar="{{false}}">
+    <view class="filter-strip__inner">
+      <button class="filter-chip {{!selectedListId ? 'filter-chip--active' : ''}}" data-id="" bindtap="selectList">全部</button>
+      <button
+        wx:for="{{lists}}"
+        wx:key="_id"
+        class="filter-chip {{selectedListId === item._id ? 'filter-chip--active' : ''}}"
+        data-id="{{item._id}}"
+        bindtap="selectList"
+      >{{item.icon}} {{item.name}}</button>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{loading}}" class="loading-text">正在整理完成的日子…</view>
+  <block wx:elif="{{groups.length}}">
+    <view wx:for="{{groups}}" wx:key="label" class="archive-group">
+      <view class="archive-group__label">{{item.label}}</view>
+      <button
+        wx:for="{{item.items}}"
+        wx:for-item="entry"
+        wx:key="_id"
+        class="archive-entry paper-card"
+        data-id="{{entry._id}}"
+        bindtap="openItem"
+      >
+        <view class="archive-entry__stamp">✓</view>
+        <view class="archive-entry__body">
+          <view class="archive-entry__title">{{entry.title}}</view>
+          <view class="muted">{{entry.listName}} · {{entry.completerName}}</view>
+        </view>
+        <view class="archive-entry__date">{{entry.completedAtLabel}}</view>
+      </button>
+    </view>
+  </block>
+  <view wx:else class="empty-state paper-card">
+    <text class="empty-state__mark">∞</text>
+    <view>完成档案还是空的</view>
+    <view class="muted">第一件完成的事，会成为这里的第一页。</view>
+  </view>
+</view>
+

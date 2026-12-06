@@ -1,0 +1,321 @@
+.home-page {
+  padding-top: 32rpx;
+}
+
+.home-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 148rpx;
+  margin: 6rpx 0 34rpx;
+  overflow: hidden;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.home-intro__title {
+  position: relative;
+  z-index: 1;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 48rpx;
+  font-weight: 800;
+}
+
+.home-intro__art {
+  width: 310rpx;
+  height: 148rpx;
+  margin-right: -24rpx;
+  opacity: 0.9;
+}
+
+.space-strip {
+  width: calc(100% + 80rpx);
+  margin: 0 -40rpx 28rpx;
+  white-space: nowrap;
+}
+
+.space-strip__inner {
+  display: inline-flex;
+  gap: 16rpx;
+  padding: 0 40rpx;
+}
+
+.space-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 64rpx;
+  padding: 16rpx 24rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  background: rgba(251, 247, 238, 0.65);
+  color: var(--muted);
+}
+
+.space-chip--active {
+  background: var(--ink);
+  color: var(--paper-light);
+}
+
+.space-chip__dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-right: 12rpx;
+  border-radius: 50%;
+  background: var(--cinnabar);
+}
+
+.overview-card {
+  padding: 36rpx 32rpx 0;
+}
+
+.overview-card::after {
+  position: absolute;
+  right: -74rpx;
+  top: -82rpx;
+  width: 210rpx;
+  height: 210rpx;
+  border: 22rpx solid rgba(202, 157, 73, 0.12);
+  border-radius: 50%;
+  content: '';
+}
+
+.overview-card__edition {
+  position: absolute;
+  right: 30rpx;
+  top: 30rpx;
+  color: var(--muted);
+  font-family: "Courier New", monospace;
+  font-size: 20rpx;
+}
+
+.overview-card__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.overview-card__heading-copy {
+  min-width: 0;
+  flex: 1;
+  padding-right: 16rpx;
+}
+
+.overview-card__name {
+  width: 100%;
+  margin-top: 8rpx;
+  overflow: hidden;
+  font-family: "Songti SC", serif;
+  font-size: 46rpx;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-card__settings {
+  width: 96rpx;
+  min-width: 96rpx;
+  flex: 0 0 96rpx;
+  padding: 10rpx 0;
+  color: var(--cinnabar);
+  font-size: 24rpx;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
+  margin-top: 38rpx;
+}
+
+.stat {
+  padding: 26rpx 12rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.stat--accent .stat__number {
+  color: var(--cinnabar);
+}
+
+.stat__number,
+.stat__label {
+  display: block;
+}
+
+.stat__number {
+  font-family: "Songti SC", serif;
+  font-size: 52rpx;
+  font-weight: 700;
+}
+
+.stat__label {
+  margin-top: 4rpx;
+  color: var(--muted);
+  font-size: 21rpx;
+}
+
+.overview-card__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 8rpx -32rpx 0;
+  border-top: 1rpx solid var(--line);
+}
+
+.overview-card__action {
+  padding: 24rpx 20rpx;
+  color: var(--muted);
+  font-size: 22rpx;
+}
+
+.overview-card__action--divided {
+  border-left: 1rpx solid var(--line);
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 62rpx 0 24rpx;
+}
+
+.section-heading--recent {
+  margin-top: 72rpx;
+}
+
+.section-heading__title {
+  margin-top: 5rpx;
+  font-family: "Songti SC", serif;
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18rpx;
+}
+
+.list-card {
+  position: relative;
+  display: flex;
+  min-height: 236rpx;
+  padding: 26rpx;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  overflow: hidden;
+  border: 1rpx solid var(--line);
+  border-radius: 8rpx 8rpx 34rpx 8rpx;
+  text-align: left;
+}
+
+.collection-visual--watch { background: #393733; color: #fbf7ee; border-color: #393733; }
+.collection-visual--go { background: #c9d0bd; border-color: #aeb9a1; }
+.collection-visual--eat { background: #e4cf9e; border-color: #cfb973; }
+.collection-visual--learn { background: #bfcfca; border-color: #9eb7b1; }
+.collection-visual--play { background: #d6caa7; border-color: #bdb088; }
+.collection-visual--wish { background: #dfc2b2; border-color: #cda895; }
+
+.collection-sticker {
+  position: absolute;
+  right: -10rpx;
+  top: -4rpx;
+  width: 184rpx;
+  height: 184rpx;
+  opacity: 0.62;
+}
+
+.collection-visual--watch .collection-sticker { opacity: 0.76; }
+
+.list-card__index {
+  position: absolute;
+  z-index: 1;
+  right: 22rpx;
+  top: 20rpx;
+  opacity: 0.42;
+  font-family: "Courier New", monospace;
+  font-size: 20rpx;
+}
+
+.list-card__icon {
+  position: absolute;
+  z-index: 1;
+  left: 24rpx;
+  top: 20rpx;
+  font-family: "Songti SC", serif;
+  font-size: 52rpx;
+}
+
+.list-card__name,
+.list-card__count {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+.list-card__name {
+  width: 100%;
+  overflow: hidden;
+  font-family: "Songti SC", serif;
+  font-size: 32rpx;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-card__count {
+  width: 100%;
+  margin-top: 7rpx;
+  overflow: hidden;
+  color: rgba(37, 35, 31, 0.64);
+  font-size: 21rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collection-visual--watch .list-card__count { color: rgba(251, 247, 238, 0.66); }
+
+.recent-stack {
+  display: flex;
+  gap: 14rpx;
+  flex-direction: column;
+}
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 25rpx 26rpx;
+  text-align: left;
+}
+
+.recent-item__mark {
+  width: 18rpx;
+  height: 18rpx;
+  margin-right: 22rpx;
+  border: 3rpx solid var(--moss);
+  border-radius: 50%;
+}
+
+.recent-item__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.recent-item__title {
+  overflow: hidden;
+  font-family: "Songti SC", serif;
+  font-size: 30rpx;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-item__meta {
+  margin-top: 7rpx;
+  color: var(--muted);
+  font-size: 21rpx;
+}
+
+.recent-item__arrow {
+  margin-left: 20rpx;
+  color: var(--cinnabar);
+}

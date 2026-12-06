@@ -1,0 +1,58 @@
+<view class="page-shell list-page">
+  <view wx:if="{{error}}" class="error-banner">{{error}}</view>
+  <view wx:if="{{loading}}" class="loading-text">正在整理这一册…</view>
+
+  <block wx:elif="{{list}}">
+    <view class="list-masthead collection-visual--{{list.category}}">
+      <image class="list-masthead__sticker" src="/assets/categories/{{list.category}}.png" mode="aspectFit" />
+      <view class="list-masthead__number">COLLECTION / {{list.sortOrder + 1}}</view>
+      <view class="list-masthead__icon">{{list.verb}}</view>
+      <view class="list-masthead__title">{{list.name}}</view>
+      <view class="list-masthead__summary">{{list.hint}} · {{pendingItems.length}} 件还想完成 · {{completedItems.length}} 件已经珍藏</view>
+    </view>
+
+    <view class="section-label">尚未完成</view>
+    <view wx:if="{{pendingItems.length}}" class="item-notes">
+      <button
+        wx:for="{{pendingItems}}"
+        wx:key="_id"
+        class="item-note paper-card"
+        data-id="{{item._id}}"
+        bindtap="openItem"
+      >
+        <view class="item-note__check"></view>
+        <view class="item-note__content">
+          <view class="item-note__title">{{item.title}}</view>
+          <view wx:if="{{item.note}}" class="item-note__note">{{item.note}}</view>
+          <view class="item-note__meta">
+            <text wx:if="{{item.planDateLabel}}">计划于 {{item.planDateLabel}}</text>
+            <text wx:else>随时都可以开始</text>
+          </view>
+        </view>
+        <text class="item-note__arrow">↗</text>
+      </button>
+    </view>
+    <view wx:else class="empty-state paper-card">
+      <text class="empty-state__mark">✓</text>
+      <view>这一册暂时空着</view>
+      <view class="muted">新的念头出现时，再把它记下来。</view>
+    </view>
+
+    <block wx:if="{{completedItems.length}}">
+      <view class="section-label section-label--completed">最近完成</view>
+      <view class="completed-preview">
+        <button
+          wx:for="{{completedItems}}"
+          wx:key="_id"
+          class="completed-preview__item"
+          data-id="{{item._id}}"
+          bindtap="openItem"
+        >
+          <text>✓</text><text>{{item.title}}</text>
+        </button>
+      </view>
+    </block>
+
+    <button class="bottom-action" bindtap="createItem" aria-label="新增事项">＋</button>
+  </block>
+</view>

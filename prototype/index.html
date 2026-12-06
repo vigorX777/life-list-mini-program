@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2ecdf'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23b8442f' stroke-width='4'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-size='25' fill='%23b8442f'%3E%E6%84%BF%3C/text%3E%3C/svg%3E" />
+  <title>人生清单 · 交互原型</title>
+  <style>
+    :root {
+      --paper: #f2ecdf;
+      --paper-light: #fbf7ee;
+      --paper-deep: #e2d4bd;
+      --ink: #25231f;
+      --muted: #777064;
+      --line: rgba(37, 35, 31, 0.14);
+      --cinnabar: #b8442f;
+      --moss: #536b52;
+      --mustard: #ca9d49;
+      --shadow: 0 18px 44px rgba(49, 42, 31, 0.12);
+      --serif: "Songti SC", "STSong", "SimSun", serif;
+      --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 14% 8%, rgba(202, 157, 73, 0.18), transparent 24rem),
+        radial-gradient(circle at 88% 88%, rgba(83, 107, 82, 0.15), transparent 27rem),
+        #ded5c5;
+    }
+
+    button, input, textarea, select { font: inherit; }
+
+    button {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(184, 68, 47, 0.28);
+      outline-offset: 2px;
+    }
+
+    .prototype-stage {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(240px, 320px) minmax(375px, 430px) minmax(240px, 320px);
+      gap: clamp(28px, 5vw, 84px);
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .desk-note {
+      max-width: 300px;
+      padding: 28px;
+      border: 1px solid rgba(37, 35, 31, 0.12);
+      border-radius: 3px 22px 3px 3px;
+      background: rgba(251, 247, 238, 0.78);
+      box-shadow: 0 14px 35px rgba(49, 42, 31, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .desk-note h1, .desk-note h2 {
+      margin: 8px 0 12px;
+      font-family: var(--serif);
+      line-height: 1.12;
+    }
+
+    .desk-note h1 { font-size: 34px; }
+    .desk-note h2 { font-size: 24px; }
+
+    .desk-note p, .desk-note li {
+      color: #655e54;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .desk-note ol { margin: 16px 0 0; padding-left: 20px; }
+
+    .desk-note__rule {
+      width: 48px;
+      height: 4px;
+      margin: 22px 0;
+      background: var(--cinnabar);
+      transform: rotate(-2deg);
+    }
+
+    .demo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--cinnabar);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .demo-badge::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cinnabar);
+      content: "";
+    }
+
+    .prototype-controls {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .prototype-controls label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .prototype-controls select, .prototype-controls button {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper-light);
+      text-align: left;
+    }
+
+    .prototype-controls button { color: var(--cinnabar); text-align: center; font-weight: 700; }
+
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      height: min(860px, calc(100vh - 40px));
+      min-height: 680px;
+      overflow: hidden;
+      border: 10px solid #1f1e1b;
+      border-radius: 44px;
+      background: var(--paper);
+      box-shadow: 0 40px 100px rgba(36, 31, 24, 0.24), inset 0 0 0 1px rgba(255,255,255,.08);
+    }
+
+    .phone-frame::before {
+      position: absolute;
+      z-index: 30;
+      top: 9px;
+      left: 50%;
+      width: 86px;
+      height: 23px;
+      border-radius: 20px;
+      background: #1f1e1b;
+      transform: translateX(-50%);
+      content: "";
+    }
+
+    .app-shell { height: 100%; background: var(--paper); }
+
+    .status-bar {
+      position: absolute;
+      z-index: 12;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .status-icons { letter-spacing: 2px; }
+
+    .app-viewport {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      background:
+        linear-gradient(rgba(83, 107, 82, 0.042) 1px, transparent 1px),
+        var(--paper);
+      background-size: 100% 24px;
+    }
+
+    .app-viewport::-webkit-scrollbar { display: none; }
+
+    .page {
+      min-height: 100%;
+      padding: 58px 20px 118px;
+      animation: page-in 320ms cubic-bezier(.22,.72,.25,1) backwards;
+    }
+
+    @keyframes page-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      color: var(--cinnabar);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+    }
+
+    .display-title {
+      margin: 7px 0 9px;
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.12;
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+
+    .paper-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 4px 16px 4px 4px;
+      background: rgba(251, 247, 238, 0.95);
+      box-shadow: 0 8px 19px rgba(61, 50, 34, 0.06);
+    }
+
+    .masthead, .section-heading, .row-between {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .masthead { margin: 8px 0 22px; align-items: flex-start; }
+
+    .home-intro {
+      position: relative;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      margin: 7px 0 23px;
+      padding-bottom: 17px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .home-intro__title {
+      margin: 5px 0 4px;
+      font-family: var(--serif);
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+    }
+
+    .home-intro__art {
+      position: absolute;
+      right: -8px;
+      bottom: -28px;
+      width: 148px;
+      height: auto;
+      opacity: .68;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .seal-button {
+      flex: 0 0 56px;
+      width: 56px;
+      height: 56px;
+      margin-top: 2px;
+      border: 2px solid var(--cinnabar);
+      border-radius: 50%;
+      color: var(--cinnabar);
+      font-family: var(--serif);
+      font-size: 12px;
+      transform: rotate(7deg);
+    }
+
+    .space-strip {
+      display: flex;
+      gap: 8px;
+      margin: 0 -20px 14px;
+      padding: 0 20px 3px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .space-strip::-webkit-scrollbar { display: none; }
+
+    .chip, .filter-chip {
+      flex: none;
+      min-height: 34px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(251, 247, 238, .7);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .chip.active, .filter-chip.active { background: var(--ink); color: var(--paper-light); }
+    .chip-dot { display: inline-block; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%; background: var(--cinnabar); vertical-align: middle; }
+
+    .overview-card { padding: 20px 17px 0; }
+
+    .overview-card::after {
+      position: absolute;
+      right: -42px;
+      top: -45px;
+      width: 110px;
+      height: 110px;
+      border: 12px solid rgba(202, 157, 73, 0.12);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .edition { position: absolute; right: 16px; top: 15px; color: var(--muted); font-family: ui-monospace, monospace; font-size: 10px; }
+    .overview-name { margin-top: 5px; font-family: var(--serif); font-size: 25px; font-weight: 800; }
+    .text-link { color: var(--cinnabar); font-size: 12px; font-weight: 700; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 20px; }
+    .stat { padding: 13px 5px; border-top: 1px solid var(--line); }
+    .stat strong { display: block; font-family: var(--serif); font-size: 27px; }
+    .stat span { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .stat.accent strong { color: var(--cinnabar); }
+
+    .overview-actions { display: grid; grid-template-columns: 1fr 1fr; margin: 4px -17px 0; border-top: 1px solid var(--line); }
+    .overview-actions button { padding: 13px 8px; color: var(--muted); font-size: 11px; }
+    .overview-actions button + button { border-left: 1px solid var(--line); }
+
+    .section-heading { margin: 31px 0 12px; }
+    .section-title { margin-top: 3px; font-family: var(--serif); font-size: 22px; font-weight: 800; }
+
+    .list-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .list-card {
+      position: relative;
+      min-height: 122px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 4px 4px 18px 4px;
+      background: #e2d4bd;
+      text-align: left;
+      transition: transform 160ms ease;
+    }
+    .list-card:active { transform: scale(.98); }
+    .list-index { position: absolute; right: 12px; top: 10px; opacity: .42; font-family: ui-monospace, monospace; font-size: 10px; }
+    .list-icon { position: absolute; left: 13px; top: 10px; font-family: var(--serif); font-size: 26px; }
+    .list-name { max-width: 100%; overflow: hidden; font-family: var(--serif); font-size: 17px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .list-count { width: 100%; margin-top: 3px; overflow: hidden; color: rgba(37,35,31,.62); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+
+    .collection-visual {
+      background-color: var(--collection-surface);
+      border-color: var(--collection-border, var(--line));
+      color: var(--collection-ink, var(--ink));
+    }
+
+    .collection-visual .list-count,
+    .collection-visual .collection-option__hint { color: var(--collection-muted, rgba(37,35,31,.62)); }
+
+    .collection-sticker {
+      position: absolute;
+      pointer-events: none;
+      object-fit: contain;
+      user-select: none;
+    }
+
+    .list-card > :not(.collection-sticker),
+    .list-masthead > :not(.collection-sticker),
+    .collection-option > :not(.collection-sticker) { z-index: 1; }
+
+    .list-card .collection-sticker { right: -5px; top: -2px; width: 92px; height: 92px; opacity: .62; }
+    .list-masthead .collection-sticker { right: -14px; top: 4px; width: 148px; height: 148px; opacity: .46; }
+    .collection-option .collection-sticker { right: -4px; top: 1px; width: 67px; height: 67px; opacity: .5; }
+    .collection-visual--watch .collection-sticker { opacity: .76; }
+
+    .collection-visual--watch {
+      --collection-surface: #393733;
+      --collection-ink: #fbf7ee;
+      --collection-muted: rgba(251,247,238,.66);
+      --collection-border: #393733;
+    }
+
+    .collection-visual--go {
+      --collection-surface: #c9d0bd;
+      --collection-border: #aeb9a1;
+    }
+
+    .collection-visual--eat {
+      --collection-surface: #e4cf9e;
+      --collection-border: #cfb973;
+    }
+
+    .collection-visual--learn {
+      --collection-surface: #bfcfca;
+      --collection-border: #9eb7b1;
+    }
+
+    .collection-visual--play {
+      --collection-surface: #d6caa7;
+      --collection-border: #bdb088;
+    }
+
+    .collection-visual--wish {
+      --collection-surface: #dfc2b2;
+      --collection-border: #cda895;
+    }
+
+    .stack { display: grid; gap: 8px; }
+    .recent-item, .agenda-item, .archive-entry, .profile-space, .member-row, .settings-row, .reminder-entry {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      text-align: left;
+    }
+    .recent-mark { width: 9px; height: 9px; border: 2px solid var(--moss); border-radius: 50%; }
+    .grow { min-width: 0; flex: 1; }
+    .item-title { display: block; overflow: hidden; font-family: var(--serif); font-size: 16px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .item-meta { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .arrow { color: var(--cinnabar); }
+
+    .floating-add {
+      position: fixed;
+      z-index: 9;
+      right: calc(50vw - min(215px, 50vw) + 22px);
+      bottom: calc((100vh - min(860px, calc(100vh - 40px))) / 2 + 82px);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--cinnabar);
+      color: #fff8ec;
+      font-family: var(--serif);
+      font-size: 30px;
+      box-shadow: 0 9px 20px rgba(184,68,47,.28);
+    }
+
+    .tabbar {
+      position: absolute;
+      z-index: 15;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 72px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 18px 11px;
+      border-top: 1px solid rgba(37,35,31,.08);
+      background: rgba(251,247,238,.96);
+      backdrop-filter: blur(12px);
+    }
+    .tabbar button { display: grid; place-items: center; gap: 2px; color: var(--muted); font-size: 10px; }
+    .tab-icon { font-family: var(--serif); font-size: 22px; line-height: 1; }
+    .tabbar button.active { color: var(--cinnabar); }
+
+    .page-header { margin: 8px 0 28px; }
+    .back-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .back-button { color: var(--cinnabar); font-size: 13px; font-weight: 700; }
+
+    .list-masthead {
+      position: relative;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px 22px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 4px 4px 26px 4px;
+      background: #e2d4bd;
+    }
+    .list-masthead__number { position: absolute; top: 18px; right: 18px; font: 10px ui-monospace, monospace; opacity: .55; }
+    .list-masthead__icon { position: absolute; left: 22px; top: 16px; font-family: var(--serif); font-size: 40px; }
+    .list-masthead__title { font-family: var(--serif); font-size: 30px; font-weight: 800; }
+    .list-masthead__summary { margin-top: 6px; color: rgba(37,35,31,.64); font-size: 11px; }
+
+    .list-masthead.collection-visual--watch .list-masthead__summary { color: rgba(251,247,238,.66); }
+
+    .collection-picker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .collection-option {
+      position: relative;
+      min-height: 94px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 5px 5px 17px 5px;
+      text-align: left;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .collection-option:active { transform: scale(.98); }
+
+    .collection-option.selected {
+      border-color: var(--cinnabar);
+      box-shadow: 0 0 0 2px var(--paper-light), 0 0 0 4px var(--cinnabar);
+    }
+
+    .collection-option__verb {
+      position: absolute;
+      left: 11px;
+      top: 8px;
+      font-family: var(--serif);
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .collection-option__name { font-family: var(--serif); font-size: 14px; font-weight: 800; }
+    .collection-option__hint { margin-top: 2px; font-size: 9px; }
+    .collection-option__check { position: absolute; right: 9px; top: 8px; color: var(--cinnabar); font-size: 12px; font-weight: 800; opacity: 0; }
+    .collection-option.selected .collection-option__check { opacity: 1; }
+
+    .section-label { margin: 28px 0 11px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; }
+    .item-note { display: flex; gap: 12px; width: 100%; padding: 15px; text-align: left; }
+    .item-note__check { flex: 0 0 13px; width: 13px; height: 13px; margin-top: 3px; border: 2px solid var(--moss); border-radius: 50%; }
+    .item-note__note { display: -webkit-box; margin-top: 5px; overflow: hidden; color: var(--muted); font-size: 11px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .completed-line { display: flex; gap: 8px; padding: 9px 2px; color: var(--muted); font-family: var(--serif); font-size: 13px; text-decoration: line-through; }
+
+    .field-label { display: block; margin: 0 0 7px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 1px; }
+    .field-label.spaced { margin-top: 23px; }
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--paper-light);
+      color: var(--ink);
+    }
+    .field-textarea { min-height: 122px; resize: vertical; line-height: 1.65; }
+    .title-input { width: 100%; padding: 9px 0 13px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font-family: var(--serif); font-size: 24px; font-weight: 800; }
+    .editor-form { margin-top: 24px; padding: 22px 18px; }
+    .character-count { margin-top: 5px; color: var(--muted); font: 10px ui-monospace, monospace; text-align: right; }
+    .hint { color: var(--muted); font-size: 10px; line-height: 1.55; }
+
+    .primary-button, .secondary-button {
+      min-height: 46px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .primary-button { background: var(--ink); color: var(--paper-light); }
+    .secondary-button { border: 1px solid var(--line); background: var(--paper-light); }
+    .danger-button { width: 100%; min-height: 46px; margin-top: 34px; color: var(--cinnabar); font-weight: 700; }
+    .save-button { width: 100%; margin-top: 16px; }
+    .button-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; margin-top: 12px; }
+
+    .detail-ticket { min-height: 236px; padding: 18px; border-radius: 4px; }
+    .detail-ticket.completed { background: #d9dfcf; }
+    .detail-ticket::before, .detail-ticket::after { position: absolute; top: 150px; width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); content: ""; }
+    .detail-ticket::before { left: -12px; }
+    .detail-ticket::after { right: -12px; }
+    .ticket-topline { display: flex; justify-content: space-between; color: var(--cinnabar); font: 9px ui-monospace, monospace; letter-spacing: 1px; }
+    .ticket-title { max-width: 88%; margin-top: 25px; font-family: var(--serif); font-size: 29px; font-weight: 800; line-height: 1.22; }
+    .ticket-note { margin-top: 13px; color: var(--muted); font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+    .ticket-date { display: flex; justify-content: space-between; margin-top: 25px; padding-top: 13px; border-top: 1px dashed var(--line); font-family: var(--serif); font-size: 16px; font-weight: 800; }
+    .ticket-date span:first-child { color: var(--muted); font-family: var(--sans); font-size: 10px; font-weight: 400; }
+    .stamp { position: absolute; right: 16px; top: 60px; padding: 6px 9px; border: 2px solid var(--cinnabar); color: var(--cinnabar); font-family: var(--serif); font-size: 11px; font-weight: 800; transform: rotate(8deg); }
+
+    .detail-section { margin-top: 32px; }
+    .detail-section__empty, .empty-state { padding: 38px 22px; border: 1px dashed var(--line); color: var(--muted); text-align: center; line-height: 1.65; }
+    .empty-mark { display: block; margin-bottom: 8px; color: var(--mustard); font-family: var(--serif); font-size: 38px; }
+    .metadata-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+    .metadata-row span:first-child { color: var(--muted); }
+
+    .status-dot { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--mustard); }
+    .status-dot.scheduled, .status-dot.sent { background: var(--moss); }
+    .status-dot.failed { background: var(--cinnabar); }
+    .status-tag { color: var(--muted); font-size: 10px; }
+
+    .calendar-card { padding: 14px 12px 16px; }
+    .calendar-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 5px 3px 12px; font-family: var(--serif); font-weight: 800; }
+    .weekday-grid, .day-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+    .weekday-grid { color: var(--muted); font-size: 9px; }
+    .day { position: relative; min-height: 42px; display: grid; place-items: center; border-radius: 50%; font-size: 11px; }
+    .day.outside { opacity: .28; }
+    .day.today { color: var(--cinnabar); font-weight: 800; }
+    .day.selected { background: var(--ink); color: var(--paper-light); }
+    .day-mark { position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--cinnabar); }
+
+    .filter-strip { display: flex; gap: 7px; margin: 18px -20px; padding: 0 20px 3px; overflow-x: auto; scrollbar-width: none; }
+    .archive-group-label { margin: 27px 0 10px; color: var(--muted); font-family: var(--serif); font-size: 18px; font-weight: 800; }
+    .archive-stamp { width: 36px; height: 36px; display: grid; place-items: center; border: 2px solid var(--moss); border-radius: 50%; color: var(--moss); font-family: var(--serif); font-weight: 800; transform: rotate(-6deg); }
+    .archive-date { color: var(--muted); font: 9px ui-monospace, monospace; }
+
+    .timeline { position: relative; display: grid; gap: 10px; margin-top: 26px; }
+    .timeline::before { position: absolute; left: 7px; top: 4px; bottom: 4px; width: 1px; background: var(--line); content: ""; }
+    .timeline-entry { position: relative; display: grid; grid-template-columns: 15px 1fr; gap: 12px; text-align: left; }
+    .timeline-dot { z-index: 1; width: 9px; height: 9px; margin-top: 17px; border: 2px solid var(--paper); border-radius: 50%; background: var(--cinnabar); box-shadow: 0 0 0 1px var(--cinnabar); }
+    .timeline-content { padding: 14px 15px; font-size: 12px; line-height: 1.6; }
+    .timeline-actor { font-family: var(--serif); font-weight: 800; }
+    .timeline-target { margin-top: 4px; font-family: var(--serif); font-size: 15px; font-weight: 800; }
+
+    .avatar { flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #d9c9ad; font-family: var(--serif); font-weight: 800; }
+    .member-role { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .invite-card { position: relative; width: 100%; margin-top: 9px; padding: 16px; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: #d9dfcf; text-align: left; }
+    .invite-seal { position: absolute; right: 16px; top: 16px; width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid var(--cinnabar); border-radius: 50%; color: var(--cinnabar); font-family: var(--serif); transform: rotate(8deg); }
+    .recycle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 12px; }
+
+    .invite-letter { margin-top: 30px; padding: 28px 22px 25px; }
+    .invite-letter::after { position: absolute; right: -40px; top: -38px; width: 105px; height: 105px; border: 10px solid rgba(184,68,47,.09); border-radius: 50%; content: ""; }
+    .invite-title { margin-top: 13px; font-family: var(--serif); font-size: 27px; font-weight: 800; line-height: 1.35; }
+    .invite-space { margin-top: 34px; padding-top: 17px; border-top: 1px solid var(--line); font-family: var(--serif); font-size: 20px; font-weight: 800; }
+    .join-form { margin-top: 24px; }
+
+    .profile-card { padding: 24px 18px 0; text-align: center; }
+    .profile-folio { color: var(--muted); font: 9px ui-monospace, monospace; letter-spacing: 2px; }
+    .profile-avatar { width: 68px; height: 68px; display: grid; place-items: center; margin: 16px auto 10px; border: 1px solid var(--ink); border-radius: 50%; background: #d9c9ad; font-family: var(--serif); font-size: 27px; }
+    .profile-name { font-family: var(--serif); font-size: 22px; font-weight: 800; }
+    .profile-stats { display: grid; grid-template-columns: 1fr 1fr; margin: 16px -18px 0; border-top: 1px solid var(--line); }
+    .profile-stats div { padding: 11px; }
+    .profile-stats div + div { border-left: 1px solid var(--line); }
+    .profile-stats strong, .profile-stats span { display: block; }
+    .profile-stats strong { font-family: var(--serif); font-size: 20px; }
+    .profile-stats span { color: var(--muted); font-size: 10px; }
+    .profile-mark { flex: 0 0 31px; width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid var(--moss); border-radius: 50%; color: var(--moss); font-family: var(--serif); font-size: 11px; }
+    .policy-row { display: flex; justify-content: space-between; width: 100%; padding: 13px 2px; border-bottom: 1px solid var(--line); font-size: 12px; }
+    .policy-row.danger { color: var(--cinnabar); }
+
+    .reminder-card { margin-top: 9px; padding: 16px; }
+    .reminder-card.incoming { border-left: 4px solid var(--mustard); }
+    .reminder-topline { color: var(--muted); font-size: 10px; }
+    .reminder-title { display: block; margin-top: 8px; font-family: var(--serif); font-size: 18px; font-weight: 800; text-align: left; }
+    .reminder-time { margin: 13px 0; color: var(--cinnabar); font: 11px ui-monospace, monospace; }
+    .reminder-actions { display: grid; grid-template-columns: 1fr 1.35fr; gap: 7px; }
+
+    .modal-layer {
+      position: absolute;
+      z-index: 40;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      padding: 16px;
+      background: rgba(37,35,31,.55);
+      backdrop-filter: blur(5px);
+      animation: fade-in 160ms ease both;
+    }
+    @keyframes fade-in { from { opacity: 0; } }
+    .modal-card { width: 100%; max-height: 86%; padding: 22px 18px 17px; overflow-y: auto; animation: modal-in 240ms cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes modal-in { from { transform: translateY(20px); opacity: .5; } }
+    .modal-title { margin: 5px 0 17px; font-family: var(--serif); font-size: 24px; font-weight: 800; line-height: 1.2; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 16px; }
+    .member-option { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .member-option input { margin-left: auto; accent-color: var(--cinnabar); }
+
+    .toast {
+      position: absolute;
+      z-index: 60;
+      left: 50%;
+      bottom: 90px;
+      max-width: 80%;
+      padding: 10px 15px;
+      border-radius: 999px;
+      background: rgba(37,35,31,.92);
+      color: var(--paper-light);
+      font-size: 12px;
+      text-align: center;
+      transform: translateX(-50%);
+      animation: toast-in 180ms ease both;
+    }
+    @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+    .prototype-footnote { margin-top: 18px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+
+    @media (max-width: 1050px) {
+      .prototype-stage { grid-template-columns: minmax(375px, 430px); padding: 20px; }
+      .desk-note { display: none; }
+      .phone-frame { height: calc(100vh - 40px); }
+    }
+
+    @media (max-width: 480px) {
+      body { background: var(--paper); }
+      .prototype-stage { display: block; min-height: 100vh; padding: 0; }
+      .phone-frame { width: 100vw; height: 100vh; min-height: 600px; border: 0; border-radius: 0; box-shadow: none; }
+      .phone-frame::before { display: none; }
+      .status-bar { display: none; }
+      .page { padding-top: 28px; }
+      .floating-add { right: 22px; bottom: 82px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="prototype-stage">
+    <aside class="desk-note">
+      <span class="demo-badge">INTERACTIVE PROTOTYPE</span>
+      <h1>人生清单</h1>
+      <p>一只装共同愿望的纸本抽屉。这里不是任务看板，日期是期待，提醒也只是轻轻推一下。</p>
+      <div class="desk-note__rule"></div>
+      <ol>
+        <li>从首页打开清单与事项。</li>
+        <li>新增、完成、提醒都会保存在浏览器。</li>
+        <li>空间设置里可预览邀请与回收站。</li>
+      </ol>
+    </aside>
+
+    <section class="phone-frame" aria-label="人生清单手机原型">
+      <div class="app-shell">
+        <div class="status-bar"><span>9:41</span><span class="status-icons">● ◒ ▰</span></div>
+        <div id="app" class="app-viewport"></div>
+        <nav id="tabbar" class="tabbar" aria-label="主导航"></nav>
+        <div id="modal-root"></div>
+        <div id="toast-root"></div>
+      </div>
+    </section>
+
+    <aside class="desk-note">
+      <span class="demo-badge">REVIEW DESK</span>
+      <h2>页面直达</h2>
+      <p>用于逐页检查 11 个页面。页面之间仍可按真实流程跳转。</p>
+      <div class="prototype-controls">
+        <label for="page-jump">选择页面</label>
+        <select id="page-jump"></select>
+        <button id="reset-demo" type="button">重置演示数据</button>
+      </div>
+      <p class="prototype-footnote">演示数据只保存在当前浏览器，不会上传网络，也不会改动小程序数据。</p>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "life-list-prototype-v3";
+      const PAGE_LABELS = {
+        home: "01 · 首页 / 空间概览",
+        list: "02 · 清单详情",
+        "item-edit": "03 · 新增 / 编辑事项",
+        "item-detail": "04 · 事项详情",
+        calendar: "05 · 日历",
+        completed: "06 · 完成档案",
+        activity: "07 · 最近动态",
+        "space-settings": "08 · 空间设置",
+        invite: "09 · 邀请加入",
+        reminders: "10 · 提醒中心",
+        profile: "11 · 我的"
+      };
+
+      const clone = (value) => JSON.parse(JSON.stringify(value));
+      const pad = (value) => String(value).padStart(2, "0");
+      const FIXED_CATEGORIES = [
+        { key: "watch", verb: "看", name: "想看的作品", hint: "书籍 · 电影 · 剧集 · 演出", visual: "watch" },
+        { key: "go", verb: "去", name: "想去的地方", hint: "城市 · 小店 · 风景", visual: "go" },
+        { key: "eat", verb: "吃", name: "想吃的东西", hint: "餐厅 · 菜式 · 食谱", visual: "eat" },
+        { key: "learn", verb: "学", name: "想学的技能", hint: "课程 · 手艺 · 知识", visual: "learn" },
+        { key: "play", verb: "玩", name: "想体验的项目", hint: "活动 · 游戏 · 新鲜事", visual: "play" },
+        { key: "wish", verb: "愿", name: "想实现的愿望", hint: "生活 · 心愿 · 重要的事", visual: "wish" }
+      ];
+
+      const defaultState = {
+        currentSpaceId: "space-shared",
+        currentListId: "list-go",
+        currentItemId: "item-sunrise",
+        editingItemId: "",
+        calendarMonth: "2026-08",
+        selectedDate: "2026-08-16",
+        completedFilter: "",
+        user: { id: "user-me", name: "小徐", initial: "徐" },
+        spaces: [
+          { id: "space-personal", name: "小徐的私藏", type: "personal", ownerId: "user-me", memberIds: ["user-me"] },
+          { id: "space-shared", name: "我们的周末", type: "shared", ownerId: "user-me", memberIds: ["user-me", "user-an"] }
+        ],
+        members: [
+          { id: "user-me", name: "小徐", initial: "徐" },
+          { id: "user-an", name: "阿南", initial: "南" },
+          { id: "user-lin", name: "小林", initial: "林" }
+        ],
+        lists: [
+          ...FIXED_CATEGORIES.map((category, index) => ({ ...category, id: `list-${category.key}`, spaceId: "space-shared", sort: index })),
+          ...FIXED_CATEGORIES.map((category, index) => ({ ...category, id: `list-personal-${category.key}`, spaceId: "space-personal", sort: index }))
+        ],
+        items: [
+          { id: "item-sunrise", spaceId: "space-shared", listId: "list-go", title: "去海边看一次日出", note: "带一壶热咖啡，不赶时间。天亮以后沿着海边慢慢走。", planDate: "2026-08-16", status: "pending", creatorId: "user-me", createdAt: "2026-08-03 21:18", completedAt: "", completerId: "", deleted: false },
+          { id: "item-film", spaceId: "space-shared", listId: "list-watch", title: "一起看《天堂电影院》", note: "找一个下雨的晚上。", planDate: "2026-08-22", status: "pending", creatorId: "user-an", createdAt: "2026-08-05 19:42", completedAt: "", completerId: "", deleted: false },
+          { id: "item-book", spaceId: "space-shared", listId: "list-watch", title: "交换读完对方最喜欢的书", note: "读完各写一张小卡片夹在书里。", planDate: "2026-09-06", status: "pending", creatorId: "user-me", createdAt: "2026-08-07 10:11", completedAt: "", completerId: "", deleted: false },
+          { id: "item-food", spaceId: "space-shared", listId: "list-eat", title: "去吃一次潮汕生腌", note: "找一家安静的小店，从不太生的开始试。", planDate: "2026-08-12", status: "pending", creatorId: "user-an", createdAt: "2026-08-08 20:16", completedAt: "", completerId: "", deleted: false },
+          { id: "item-learn", spaceId: "space-shared", listId: "list-learn", title: "学会冲一杯稳定的手冲咖啡", note: "先理解水温和研磨度，不急着买更多器具。", planDate: "2026-09-12", status: "pending", creatorId: "user-me", createdAt: "2026-08-08 17:35", completedAt: "", completerId: "", deleted: false },
+          { id: "item-pottery", spaceId: "space-shared", listId: "list-play", title: "做一对歪歪扭扭的杯子", note: "不追求对称，能装下早晨的咖啡就好。", planDate: "2026-08-30", status: "pending", creatorId: "user-an", createdAt: "2026-08-08 15:03", completedAt: "", completerId: "", deleted: false },
+          { id: "item-picnic", spaceId: "space-shared", listId: "list-go", title: "在湖边野餐", note: "那天风很大，三明治差点飞走。", planDate: "2026-07-18", status: "completed", creatorId: "user-me", createdAt: "2026-07-02 20:08", completedAt: "2026-07-18 18:26", completerId: "user-an", deleted: false },
+          { id: "item-letter", spaceId: "space-shared", listId: "list-wish", title: "给一年后的我们写封信", note: "已经封好，明年夏天再打开。", planDate: "2026-07-01", status: "completed", creatorId: "user-an", createdAt: "2026-06-25 23:17", completedAt: "2026-07-01 22:10", completerId: "user-me", deleted: false },
+          { id: "item-old", spaceId: "space-shared", listId: "list-watch", title: "周末补一部老电影", note: "", planDate: "", status: "pending", creatorId: "user-me", createdAt: "2026-07-30 11:20", completedAt: "", completerId: "", deleted: true },
+          { id: "item-personal", spaceId: "space-personal", listId: "list-personal-watch", title: "读完《山茶文具店》", note: "睡前慢慢读。", planDate: "2026-08-28", status: "pending", creatorId: "user-me", createdAt: "2026-08-01 22:06", completedAt: "", completerId: "", deleted: false }
+        ],
+        reminders: [
+          { id: "reminder-in", itemId: "item-film", proposerId: "user-an", recipientId: "user-me", scheduledAt: "2026-08-22 19:30", status: "pending_confirmation" },
+          { id: "reminder-scheduled", itemId: "item-sunrise", proposerId: "user-me", recipientId: "user-me", scheduledAt: "2026-08-16 05:20", status: "scheduled" },
+          { id: "reminder-out", itemId: "item-book", proposerId: "user-me", recipientId: "user-an", scheduledAt: "2026-09-06 20:00", status: "pending_confirmation" }
+        ],
+        activities: [
+          { id: "act-1", actorId: "user-an", action: "记下了", targetId: "item-pottery", at: "2026-08-08 15:03" },
+          { id: "act-2", actorId: "user-me", action: "记下了", targetId: "item-book", at: "2026-08-07 10:11" },
+          { id: "act-3", actorId: "user-an", action: "完成了", targetId: "item-picnic", at: "2026-07-18 18:26" },
+          { id: "act-4", actorId: "user-me", action: "创建了空间", targetId: "space-shared", at: "2026-06-21 09:12" }
+        ],
+        deletedSpaces: []
+      };
+
+      let state = loadState();
+      let route = parseRoute();
+      let modal = null;
+      let toastTimer = null;
+
+      const app = document.getElementById("app");
+      const tabbar = document.getElementById("tabbar");
+      const modalRoot = document.getElementById("modal-root");
+      const toastRoot = document.getElementById("toast-root");
+      const pageJump = document.getElementById("page-jump");
+
+      function loadState() {
+        try {
+          return { ...clone(defaultState), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+        } catch (_) {
+          return clone(defaultState);
+        }
+      }
+
+      function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      function currentSpace() { return state.spaces.find((entry) => entry.id === state.currentSpaceId) || state.spaces[0]; }
+      function currentList() { return state.lists.find((entry) => entry.id === state.currentListId) || listsForSpace()[0]; }
+      function currentItem() { return state.items.find((entry) => entry.id === state.currentItemId) || visibleItems()[0]; }
+      function listsForSpace(spaceId = state.currentSpaceId) { return state.lists.filter((entry) => entry.spaceId === spaceId); }
+      function visibleItems(spaceId = state.currentSpaceId) { return state.items.filter((entry) => entry.spaceId === spaceId && !entry.deleted); }
+      function member(id) { return state.members.find((entry) => entry.id === id) || { name: "已注销成员", initial: "匿" }; }
+      function listById(id) { return state.lists.find((entry) => entry.id === id) || { name: "已归档清单", verb: "记", hint: "曾经的记录", visual: "play" }; }
+      function itemById(id) { return state.items.find((entry) => entry.id === id); }
+      function visualClass(list) { return `collection-visual collection-visual--${list.visual || "play"}`; }
+      function stickerFor(list) { return `./assets/categories/${list.visual || "play"}.webp`; }
+      function escapeHtml(value = "") { return String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char])); }
+      function formatDate(value) { return value ? value.replace(/-/g, ".") : "等想好以后"; }
+      function id(prefix) { return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+
+      function parseRoute() {
+        const raw = location.hash.replace(/^#\/?/, "");
+        const [page = "home", queryString = ""] = raw.split("?");
+        return { page: PAGE_LABELS[page] ? page : "home", params: new URLSearchParams(queryString) };
+      }
+
+      function navigate(page, params = {}) {
+        const query = new URLSearchParams(params).toString();
+        location.hash = `/${page}${query ? `?${query}` : ""}`;
+      }
+
+      function back(fallback = "home") {
+        if (history.length > 2) history.back();
+        else navigate(fallback);
+      }
+
+      function showToast(message) {
+        clearTimeout(toastTimer);
+        toastRoot.innerHTML = `<div class="toast">${escapeHtml(message)}</div>`;
+        toastTimer = setTimeout(() => { toastRoot.innerHTML = ""; }, 1900);
+      }
+
+      function openModal(type, data = {}) { modal = { type, data }; renderModal(); }
+      function closeModal() { modal = null; modalRoot.innerHTML = ""; }
+
+      function pageHeader(eyebrow, title, subtitle, fallback = "home") {
+        return `<div class="back-row"><button class="back-button" data-action="back" data-fallback="${fallback}">← 返回</button><span class="muted small">人生清单</span></div>
+          <header class="page-header"><span class="eyebrow">${eyebrow}</span><div class="display-title">${title}</div><div class="muted small">${subtitle}</div></header>`;
+      }
+
+      function render() {
+        route = parseRoute();
+        const renderers = {
+          home: renderHome, list: renderList, "item-edit": renderItemEdit, "item-detail": renderItemDetail,
+          calendar: renderCalendar, completed: renderCompleted, activity: renderActivity,
+          "space-settings": renderSpaceSettings, invite: renderInvite, reminders: renderReminders, profile: renderProfile
+        };
+        app.innerHTML = renderers[route.page]();
+        renderTabbar();
+        pageJump.value = route.page;
+        app.scrollTop = 0;
+      }
+
+      function renderTabbar() {
+        const active = route.page === "calendar" ? "calendar" : route.page === "profile" || route.page === "reminders" ? "profile" : "home";
+        tabbar.innerHTML = `
+          <button class="${active === "home" ? "active" : ""}" data-nav="home"><span class="tab-icon">册</span><span>清单</span></button>
+          <button class="${active === "calendar" ? "active" : ""}" data-nav="calendar"><span class="tab-icon">日</span><span>日历</span></button>
+          <button class="${active === "profile" ? "active" : ""}" data-nav="profile"><span class="tab-icon">我</span><span>我的</span></button>`;
+      }
+
+      function renderHome() {
+        const space = currentSpace();
+        const lists = listsForSpace();
+        const items = visibleItems();
+        const pending = items.filter((entry) => entry.status === "pending");
+        const completed = items.filter((entry) => entry.status === "completed");
+        const upcoming = pending.filter((entry) => entry.planDate && entry.planDate <= "2026-09-09");
+        const thisMonth = completed.filter((entry) => entry.completedAt.startsWith("2026-08")).length;
+        const recent = [...pending].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
+        return `<section class="page">
+          <div class="home-intro"><div class="home-intro__title">人生清单</div><img class="home-intro__art" src="./assets/life-list-header.webp" alt=""></div>
+          <div class="space-strip">${state.spaces.map((entry) => `<button class="chip ${entry.id === space.id ? "active" : ""}" data-action="select-space" data-id="${entry.id}"><span class="chip-dot"></span>${escapeHtml(entry.name)}</button>`).join("")}</div>
+          <article class="overview-card paper-card"><span class="edition">NO. ${space.type === "personal" ? "0001" : "0217"}</span><div class="row-between"><div><span class="eyebrow">CURRENT SPACE</span><div class="overview-name">${escapeHtml(space.name)}</div></div><button class="text-link" data-nav="space-settings">设置 ↗</button></div>
+            <div class="stats-row"><div class="stat"><strong>${pending.length}</strong><span>还想完成</span></div><div class="stat accent"><strong>${upcoming.length}</strong><span>近期计划</span></div><div class="stat"><strong>${thisMonth}</strong><span>本月完成</span></div></div>
+            <div class="overview-actions"><button data-nav="completed">完成档案 · ${completed.length}</button><button data-nav="activity">最近动态 · ${state.activities.length}</button></div>
+          </article>
+          <div class="section-heading"><div><span class="eyebrow">COLLECTIONS</span><div class="section-title">清单册</div></div><span class="muted small">固定 ${lists.length} 类</span></div>
+          <div class="list-grid">${lists.map((list, index) => { const count = pending.filter((entry) => entry.listId === list.id).length; return `<button class="list-card ${visualClass(list)}" data-action="open-list" data-id="${list.id}"><img class="collection-sticker" src="${stickerFor(list)}" alt=""><span class="list-index">0${index + 1}</span><span class="list-icon">${list.verb}</span><span class="list-name">${escapeHtml(list.name)}</span><span class="list-count">${count} 件 · ${escapeHtml(list.hint)}</span></button>`; }).join("")}</div>
+          <div class="section-heading"><div><span class="eyebrow">RECENT NOTES</span><div class="section-title">最近记下</div></div></div>
+          ${recent.length ? `<div class="stack">${recent.map(renderRecentItem).join("")}</div>` : renderEmpty("○", "这里还没有记录", "第一件想做的事，不必等准备好。")}
+          <button class="floating-add" data-action="new-item" aria-label="新增事项">＋</button>
+        </section>`;
+      }
+
+      function renderRecentItem(entry) {
+        return `<button class="recent-item paper-card" data-action="open-item" data-id="${entry.id}"><span class="recent-mark"></span><span class="grow"><span class="item-title">${escapeHtml(entry.title)}</span><span class="item-meta">${escapeHtml(listById(entry.listId).verb)}${entry.planDate ? ` · ${formatDate(entry.planDate)}` : ""}</span></span><span class="arrow">↗</span></button>`;
+      }
+
+      function renderList() {
+        const list = route.params.get("id") ? listById(route.params.get("id")) : currentList();
+        state.currentListId = list.id;
+        saveState();
+        const items = state.items.filter((entry) => entry.listId === list.id && !entry.deleted);
+        const pending = items.filter((entry) => entry.status === "pending");
+        const completed = items.filter((entry) => entry.status === "completed");
+        return `<section class="page">${pageHeader("COLLECTION", "这一册", currentSpace().name)}
+          <div class="list-masthead ${visualClass(list)}"><img class="collection-sticker" src="${stickerFor(list)}" alt=""><span class="list-masthead__number">COLLECTION / ${list.sort + 1}</span><span class="list-masthead__icon">${list.verb}</span><div class="list-masthead__title">${escapeHtml(list.name)}</div><div class="list-masthead__summary">${escapeHtml(list.hint)} · ${pending.length} 件还想完成 · ${completed.length} 件已经珍藏</div></div>
+          <div class="section-label">尚未完成</div>
+          ${pending.length ? `<div class="stack">${pending.map((entry) => `<button class="item-note paper-card" data-action="open-item" data-id="${entry.id}"><span class="item-note__check"></span><span class="grow"><span class="item-title">${escapeHtml(entry.title)}</span>${entry.note ? `<span class="item-note__note">${escapeHtml(entry.note)}</span>` : ""}<span class="item-meta">${entry.planDate ? `计划于 ${formatDate(entry.planDate)}` : "随时都可以开始"}</span></span><span class="arrow">↗</span></button>`).join("")}</div>` : renderEmpty("✓", "这一册暂时空着", "新的念头出现时，再把它记下来。")}
+          ${completed.length ? `<div class="section-label">最近完成</div>${completed.map((entry) => `<button class="completed-line" data-action="open-item" data-id="${entry.id}"><span>✓</span><span>${escapeHtml(entry.title)}</span></button>`).join("")}` : ""}
+          <button class="floating-add" data-action="new-item" aria-label="新增事项">＋</button>
+        </section>`;
+      }
+
+      function renderItemEdit() {
+        const editId = route.params.get("id") || state.editingItemId;
+        const item = editId ? itemById(editId) : null;
+        const spaceId = item ? item.spaceId : state.currentSpaceId;
+        const lists = listsForSpace(spaceId);
+        const selectedListId = lists.some((list) => list.id === (item ? item.listId : state.currentListId))
+          ? (item ? item.listId : state.currentListId)
+          : lists[0].id;
+        return `<section class="page">${pageHeader("A SMALL WISH", item ? "修改这页记录" : "记下一件<br>想做的事。", "写得简单一点，未来的你自然会明白。", item ? "item-detail" : "home")}
+          <form id="item-form" class="editor-form paper-card" data-edit-id="${item ? item.id : ""}">
+            <label class="field-label" for="item-title">事项标题 *</label><input id="item-title" class="title-input" maxlength="40" placeholder="例如：去海边看一次日出" value="${escapeHtml(item ? item.title : "")}" required>
+            <label class="field-label spaced">放进哪一本清单</label><input id="item-list" type="hidden" value="${selectedListId}"><div class="collection-picker-grid" role="radiogroup" aria-label="选择清单">${lists.map((list) => `<button type="button" class="collection-option ${visualClass(list)} ${selectedListId === list.id ? "selected" : ""}" role="radio" aria-checked="${selectedListId === list.id}" data-action="select-editor-list" data-id="${list.id}"><img class="collection-sticker" src="${stickerFor(list)}" alt=""><span class="collection-option__verb">${list.verb}</span><span class="collection-option__check">已选</span><span class="collection-option__name">${escapeHtml(list.name)}</span><span class="collection-option__hint">${escapeHtml(list.hint)}</span></button>`).join("")}</div>
+            <label class="field-label spaced" for="item-note">简短说明</label><textarea id="item-note" class="field-textarea" maxlength="500" placeholder="为什么想做、想和谁一起，或者留下一句给未来的话…">${escapeHtml(item ? item.note : "")}</textarea><div id="note-count" class="character-count">${item ? item.note.length : 0} / 500</div>
+            <label class="field-label spaced" for="item-date">计划日期（可选）</label><div class="hint">这是期待，不是截止日期。</div><input id="item-date" class="field-input" type="date" value="${item ? item.planDate : ""}" style="margin-top:8px">
+          </form>
+          <button class="primary-button save-button" data-action="save-item">${item ? "保存修改" : "把它收进清单"}</button>
+        </section>`;
+      }
+
+      function renderItemDetail() {
+        const requested = route.params.get("id");
+        if (requested && itemById(requested)) state.currentItemId = requested;
+        const item = currentItem();
+        saveState();
+        const list = listById(item.listId);
+        const reminders = state.reminders.filter((entry) => entry.itemId === item.id && !["cancelled", "declined"].includes(entry.status));
+        const labels = { pending_confirmation: "等待确认", scheduled: "已启用", sent: "已发送", failed: "失败" };
+        return `<section class="page">${pageHeader("LIFE NOTE", "这页记录", currentSpace().name, "list")}
+          <article class="detail-ticket paper-card ${item.status === "completed" ? "completed" : ""}"><div class="ticket-topline"><span>${escapeHtml(list.name)}</span><span>${item.status === "completed" ? "COMPLETED" : "TO BE LIVED"}</span></div><div class="ticket-title">${escapeHtml(item.title)}</div>${item.note ? `<div class="ticket-note">${escapeHtml(item.note)}</div>` : ""}<div class="ticket-date"><span>期待日期</span><span>${formatDate(item.planDate)}</span></div><div class="stamp">${item.status === "completed" ? "已完成" : "未完待续"}</div></article>
+          <div class="button-grid"><button class="primary-button" data-action="toggle-complete" data-id="${item.id}">${item.status === "completed" ? "重新放回清单" : "标记已经完成"}</button><button class="secondary-button" data-action="edit-item" data-id="${item.id}">编辑记录</button></div>
+          <section class="detail-section"><div class="section-heading"><div><span class="eyebrow">REMINDERS</span><div class="section-title">提醒</div></div>${item.status === "pending" ? `<button class="text-link" data-action="reminder-modal">设置提醒 ＋</button>` : ""}</div>
+            ${reminders.length ? `<div class="stack">${reminders.map((entry) => `<div class="recent-item paper-card"><span class="status-dot ${entry.status}"></span><span class="grow"><span class="item-title">${escapeHtml(member(entry.recipientId).name)}</span><span class="item-meta">${entry.scheduledAt}</span></span><span class="status-tag">${labels[entry.status] || entry.status}</span></div>`).join("")}</div>` : `<div class="detail-section__empty">还没有设置提醒。给未来一个轻轻的提示，不必催促。</div>`}
+          </section>
+          <section class="detail-section"><span class="eyebrow">RECORD</span><div class="metadata-row"><span>记录人</span><span>${escapeHtml(member(item.creatorId).name)}</span></div><div class="metadata-row"><span>记录时间</span><span>${item.createdAt}</span></div>${item.completedAt ? `<div class="metadata-row"><span>完成人</span><span>${escapeHtml(member(item.completerId).name)}</span></div><div class="metadata-row"><span>完成时间</span><span>${item.completedAt}</span></div>` : ""}</section>
+          <button class="danger-button" data-action="delete-item" data-id="${item.id}">移到回收站</button>
+        </section>`;
+      }
+
+      function calendarCells(year, month) {
+        const first = new Date(year, month - 1, 1);
+        const start = new Date(year, month - 1, 1 - first.getDay());
+        return Array.from({ length: 42 }, (_, index) => { const date = new Date(start); date.setDate(start.getDate() + index); const key = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`; return { key, day: date.getDate(), outside: date.getMonth() + 1 !== month, count: visibleItems().filter((entry) => entry.planDate === key && entry.status === "pending").length }; });
+      }
+
+      function renderCalendar() {
+        const [year, month] = state.calendarMonth.split("-").map(Number);
+        const cells = calendarCells(year, month);
+        const selected = visibleItems().filter((entry) => entry.planDate === state.selectedDate && entry.status === "pending");
+        return `<section class="page"><header class="page-header"><span class="eyebrow">PLANS, NOT DEADLINES</span><div class="display-title">${month} 月</div><div class="muted small">${year} · ${escapeHtml(currentSpace().name)}</div></header>
+          <article class="calendar-card paper-card"><div class="calendar-toolbar"><button data-action="month-prev">←</button><span>${year} / ${month}</span><button data-action="month-next">→</button></div><div class="weekday-grid">${["日","一","二","三","四","五","六"].map((day) => `<span>${day}</span>`).join("")}</div><div class="day-grid">${cells.map((cell) => `<button class="day ${cell.outside ? "outside" : ""} ${cell.key === "2026-08-09" ? "today" : ""} ${cell.key === state.selectedDate ? "selected" : ""}" data-action="select-date" data-date="${cell.key}"><span>${cell.day}</span>${cell.count ? `<span class="day-mark"></span>` : ""}</button>`).join("")}</div></article>
+          <div class="section-heading"><div><span class="eyebrow">SELECTED DATE</span><div class="section-title">${formatDate(state.selectedDate)}</div></div><span class="muted small">${selected.length} 件期待</span></div>
+          ${selected.length ? `<div class="stack">${selected.map((entry, index) => `<button class="agenda-item paper-card" data-action="open-item" data-id="${entry.id}"><span class="archive-stamp">${index + 1}</span><span class="grow"><span class="item-title">${escapeHtml(entry.title)}</span><span class="item-meta">${escapeHtml(listById(entry.listId).name)}</span></span><span class="arrow">↗</span></button>`).join("")}</div>` : renderEmpty("□", "这一天还没有安排", "空白也是生活的一部分。")}
+        </section>`;
+      }
+
+      function renderCompleted() {
+        const lists = listsForSpace();
+        const items = visibleItems().filter((entry) => entry.status === "completed" && (!state.completedFilter || entry.listId === state.completedFilter));
+        const groups = items.reduce((acc, entry) => { const label = entry.completedAt.slice(0, 7).replace("-", " 年 ") + " 月"; (acc[label] ||= []).push(entry); return acc; }, {});
+        return `<section class="page">${pageHeader("THINGS WE LIVED", "完成档案", `${currentSpace().name} · 做过的事情，不该悄悄消失。`)}<div class="filter-strip"><button class="filter-chip ${!state.completedFilter ? "active" : ""}" data-action="filter-completed" data-id="">全部</button>${lists.map((list) => `<button class="filter-chip ${state.completedFilter === list.id ? "active" : ""}" data-action="filter-completed" data-id="${list.id}">${list.verb} · ${escapeHtml(list.name)}</button>`).join("")}</div>
+          ${Object.keys(groups).length ? Object.entries(groups).map(([label, entries]) => `<div class="archive-group-label">${label}</div><div class="stack">${entries.map((entry) => `<button class="archive-entry paper-card" data-action="open-item" data-id="${entry.id}"><span class="archive-stamp">✓</span><span class="grow"><span class="item-title">${escapeHtml(entry.title)}</span><span class="item-meta">${escapeHtml(listById(entry.listId).name)} · ${escapeHtml(member(entry.completerId).name)}</span></span><span class="archive-date">${entry.completedAt.slice(5, 16)}</span></button>`).join("")}</div>`).join("") : renderEmpty("∞", "完成档案还是空的", "第一件完成的事，会成为这里的第一页。")}
+        </section>`;
+      }
+
+      function renderActivity() {
+        const activities = state.activities.filter((entry) => { const item = itemById(entry.targetId); return entry.targetId === state.currentSpaceId || (item && item.spaceId === state.currentSpaceId); });
+        return `<section class="page">${pageHeader("SHARED MOMENTS", "最近动态", `${currentSpace().name} · 协作变化只留在这里，不打扰微信。`)}${activities.length ? `<div class="timeline">${activities.map((entry) => { const target = itemById(entry.targetId) || state.spaces.find((space) => space.id === entry.targetId); return `<button class="timeline-entry" data-action="activity-target" data-id="${entry.targetId}"><span class="timeline-dot"></span><span class="timeline-content paper-card"><span><span class="timeline-actor">${escapeHtml(member(entry.actorId).name)}</span> ${entry.action}</span><span class="timeline-target">「${escapeHtml(target ? target.title || target.name : "一页记录")}」</span><span class="item-meta">${entry.at}</span></span></button>`; }).join("")}</div>` : renderEmpty("···", "还没有共同动态", "每一次记录和完成，都会成为这里的一行。")}</section>`;
+      }
+
+      function renderSpaceSettings() {
+        const space = currentSpace();
+        const members = space.memberIds.map(member);
+        const lists = listsForSpace();
+        const recycle = state.items.filter((entry) => entry.spaceId === space.id && entry.deleted);
+        return `<section class="page">${pageHeader("SPACE SETTINGS", escapeHtml(space.name), space.type === "personal" ? "永久私密，只属于你。" : "成员共享空间里的全部清单。")}
+          ${space.type === "shared" ? `<section class="detail-section"><div class="section-heading"><div><span class="eyebrow">MEMBERS</span><div class="section-title">共同记录的人</div></div><span class="muted small">${members.length} 人</span></div><div class="paper-card">${members.map((entry) => `<button class="member-row" data-action="member-menu" data-id="${entry.id}"><span class="avatar">${entry.initial}</span><span class="grow"><span class="item-title">${escapeHtml(entry.name)}</span><span class="member-role">${entry.id === space.ownerId ? "空间所有者" : "共同成员"}</span></span>${entry.id !== space.ownerId ? `<span>···</span>` : ""}</button>`).join("")}</div><button class="invite-card" data-action="preview-invite"><span class="eyebrow">PRIVATE INVITE</span><span class="item-title" style="display:block;margin-top:6px">邀请家人或伴侣加入 ↗</span><span class="item-meta">邀请 7 天有效，加入前会再次确认。</span><span class="invite-seal">邀</span></button><button class="danger-button" style="margin-top:4px" data-action="new-invite">换一张新的邀请卡</button></section>` : ""}
+          <section class="detail-section"><div class="section-heading"><div><span class="eyebrow">COLLECTIONS</span><div class="section-title">固定清单</div></div><span class="muted small">6 类</span></div><p class="hint" style="margin:-3px 0 12px">首阶段不新增、不归档分类，减少每次记录时的判断。</p><div class="paper-card">${lists.map((list) => { const count = visibleItems().filter((entry) => entry.listId === list.id && entry.status === "pending").length; return `<div class="settings-row"><span class="profile-mark ${visualClass(list)}" style="border:0;color:inherit">${list.verb}</span><span class="grow"><span class="item-title">${escapeHtml(list.name)}</span><span class="item-meta">${escapeHtml(list.hint)}</span></span><span class="muted small">${count} 件</span></div>`; }).join("")}</div></section>
+          ${recycle.length ? `<section class="detail-section"><div class="section-heading"><div><span class="eyebrow">RECYCLE BIN</span><div class="section-title">最近删除</div></div></div><div class="paper-card">${recycle.map((entry) => `<div class="recycle-row"><span>${escapeHtml(entry.title)}</span><button class="text-link" data-action="restore-item" data-id="${entry.id}">恢复</button></div>`).join("")}</div></section>` : ""}
+          ${space.type === "shared" ? `<button class="danger-button" data-action="delete-space">删除这个共享空间</button>` : ""}
+        </section>`;
+      }
+
+      function renderInvite() {
+        return `<section class="page">${pageHeader("PRIVATE INVITATION", "一封邀请", "私密邀请 · 7 天有效", "space-settings")}<article class="invite-letter paper-card"><span class="eyebrow">PRIVATE INVITATION</span><div class="invite-title">一起把想做的事，<br>慢慢变成回忆。</div><div class="invite-space">我们的周末</div><div class="muted small" style="margin-top:5px">小徐 邀请你加入</div><div class="invite-seal" style="top:120px">邀</div><p class="muted small" style="margin:28px 0 0;line-height:1.7">加入后，你可以查看并编辑这个空间里的全部清单。空间不公开，也不会出现在搜索中。</p></article><form id="join-form" class="join-form"><label class="field-label" for="join-name">大家怎么称呼你</label><input id="join-name" class="field-input" maxlength="12" value="小林" placeholder="输入一个称呼"><button type="button" class="primary-button save-button" data-action="join-space">确认加入空间</button><button type="button" class="danger-button" data-nav="home" style="margin-top:4px">暂时不加入</button></form></section>`;
+      }
+
+      function renderReminders() {
+        const incoming = state.reminders.filter((entry) => entry.recipientId === state.user.id && entry.status === "pending_confirmation");
+        const scheduled = state.reminders.filter((entry) => entry.recipientId === state.user.id && entry.status === "scheduled");
+        const outgoing = state.reminders.filter((entry) => entry.proposerId === state.user.id && entry.recipientId !== state.user.id && entry.status === "pending_confirmation");
+        const card = (entry, type) => { const item = itemById(entry.itemId); return `<article class="reminder-card paper-card ${type === "incoming" ? "incoming" : ""}"><div class="reminder-topline">${type === "incoming" ? `${escapeHtml(currentSpace().name)} · ${escapeHtml(member(entry.proposerId).name)} 提出` : type === "outgoing" ? `提醒 ${escapeHtml(member(entry.recipientId).name)}` : escapeHtml(currentSpace().name)}</div><button class="reminder-title" data-action="open-item" data-id="${item.id}">${escapeHtml(item.title)} ↗</button><div class="reminder-time">${entry.scheduledAt}</div>${type === "incoming" ? `<div class="reminder-actions"><button class="secondary-button" data-action="decline-reminder" data-id="${entry.id}">暂不提醒</button><button class="primary-button" data-action="confirm-reminder" data-id="${entry.id}">确认并授权</button></div>` : type === "scheduled" ? `<button class="text-link" data-action="cancel-reminder" data-id="${entry.id}">取消这次提醒</button>` : `<button class="text-link" data-action="share-reminder">转发确认卡给对方 ↗</button>`}</article>`; };
+        return `<section class="page">${pageHeader("A GENTLE NUDGE", "提醒中心", "别人可以提出时间，但只有你能决定是否接收微信通知。", "profile")}${incoming.length ? `<div class="section-label">等待你确认</div>${incoming.map((entry) => card(entry, "incoming")).join("")}` : ""}${scheduled.length ? `<div class="section-label">已经启用</div>${scheduled.map((entry) => card(entry, "scheduled")).join("")}` : ""}${outgoing.length ? `<div class="section-label">等待别人确认</div>${outgoing.map((entry) => card(entry, "outgoing")).join("")}` : ""}${!incoming.length && !scheduled.length && !outgoing.length ? renderEmpty("◷", "没有等待处理的提醒", "提醒只是轻轻推一下，不是催促。") : ""}</section>`;
+      }
+
+      function renderProfile() {
+        const pending = state.reminders.filter((entry) => entry.recipientId === state.user.id && entry.status === "pending_confirmation").length;
+        return `<section class="page"><article class="profile-card paper-card"><div class="profile-folio">PERSONAL FOLIO</div><div class="profile-avatar">${escapeHtml(state.user.initial)}</div><div class="profile-name">${escapeHtml(state.user.name)}</div><button class="text-link" data-action="name-modal">修改称呼</button><div class="profile-stats"><div><strong>${state.spaces.length}</strong><span>参与空间</span></div><div><strong>${pending}</strong><span>待确认提醒</span></div></div></article><button class="reminder-entry paper-card" data-nav="reminders" style="margin-top:10px"><span class="avatar" style="background:var(--ink);color:var(--paper-light)">◷</span><span class="grow"><span class="item-title">提醒中心</span><span class="item-meta">确认别人为你提出的提醒</span></span><span class="archive-stamp" style="width:28px;height:28px;border-color:var(--cinnabar);color:var(--cinnabar)">${pending || "↗"}</span></button>
+          <div class="section-heading"><div><span class="eyebrow">MY SPACES</span><div class="section-title">我的空间</div></div><button class="text-link" data-action="create-space">新建空间 ＋</button></div><div class="paper-card">${state.spaces.map((space) => `<button class="profile-space" data-action="profile-space" data-id="${space.id}"><span class="profile-mark">${space.type === "personal" ? "私" : "共"}</span><span class="grow"><span class="item-title">${escapeHtml(space.name)}</span><span class="item-meta">${space.type === "personal" ? "仅自己可见" : `${space.memberIds.length} 位成员`}</span></span><span>↗</span></button>`).join("")}</div>
+          <div class="detail-section"><button class="policy-row" data-action="privacy"><span>数据与隐私说明</span><span>↗</span></button><button class="policy-row danger" data-action="account-delete"><span>注销账号</span><span>↗</span></button></div>
+          ${state.deletedSpaces.length ? `<div class="section-heading"><div><span class="eyebrow">RECENTLY DELETED</span><div class="section-title">30 天内可恢复</div></div></div><div class="paper-card">${state.deletedSpaces.map((space) => `<div class="profile-space"><span class="profile-mark">删</span><span class="grow"><span class="item-title">${escapeHtml(space.name)}</span><span class="item-meta">已从成员空间列表隐藏</span></span><button class="text-link" data-action="restore-space" data-id="${space.id}">恢复</button></div>`).join("")}</div>` : ""}
+        </section>`;
+      }
+
+      function renderEmpty(mark, title, subtitle) {
+        return `<div class="empty-state paper-card"><span class="empty-mark">${mark}</span><div class="item-title" style="white-space:normal">${title}</div><div class="muted small" style="margin-top:5px">${subtitle}</div></div>`;
+      }
+
+      function renderModal() {
+        if (!modal) return closeModal();
+        const wrappers = {
+          "create-space": () => `<span class="eyebrow">NEW SHARED SPACE</span><div class="modal-title">给共同生活<br>留一个抽屉</div><label class="field-label" for="space-name">空间名称</label><input id="space-name" class="field-input" maxlength="20" placeholder="例如：我们的周末"><div class="modal-actions"><button class="secondary-button" data-action="close-modal">取消</button><button class="primary-button" data-action="confirm-space">创建空间</button></div>`,
+          reminder: () => { const space = currentSpace(); return `<span class="eyebrow">ONE-TIME REMINDER</span><div class="modal-title">到时候，提醒谁？</div><div style="display:grid;grid-template-columns:1.5fr 1fr;gap:7px"><input id="reminder-date" class="field-input" type="date" value="2026-08-16"><input id="reminder-time" class="field-input" type="time" value="05:20"></div><label class="field-label spaced">接收人</label>${space.memberIds.map((memberId) => { const entry = member(memberId); return `<label class="member-option"><span class="avatar">${entry.initial}</span><span>${escapeHtml(entry.name)}</span><input type="checkbox" name="recipient" value="${entry.id}" ${entry.id === state.user.id ? "checked" : ""}></label>`; }).join("")}<p class="hint">选择别人后，对方需要亲自确认并授权；确认前不会发送微信通知。</p><div class="modal-actions"><button class="secondary-button" data-action="close-modal">取消</button><button class="primary-button" data-action="save-reminder">保存提醒</button></div>`; },
+          name: () => `<span class="eyebrow">DISPLAY NAME</span><div class="modal-title">大家怎么称呼你</div><input id="profile-name" class="field-input" maxlength="12" value="${escapeHtml(state.user.name)}"><div class="modal-actions"><button class="secondary-button" data-action="close-modal">取消</button><button class="primary-button" data-action="confirm-name">保存称呼</button></div>`,
+          confirm: () => `<span class="eyebrow">PLEASE CONFIRM</span><div class="modal-title">${escapeHtml(modal.data.title)}</div><p class="muted small" style="line-height:1.7">${escapeHtml(modal.data.message)}</p><div class="modal-actions"><button class="secondary-button" data-action="close-modal">取消</button><button class="primary-button" data-action="confirm-generic">${escapeHtml(modal.data.confirmText || "确认")}</button></div>`,
+          info: () => `<span class="eyebrow">${escapeHtml(modal.data.eyebrow || "LIFE ARCHIVE")}</span><div class="modal-title">${escapeHtml(modal.data.title)}</div><p class="muted small" style="line-height:1.8">${escapeHtml(modal.data.message)}</p><button class="primary-button save-button" data-action="close-modal">知道了</button>`,
+          member: () => `<span class="eyebrow">MEMBER</span><div class="modal-title">管理 ${escapeHtml(member(modal.data.id).name)}</div><button class="secondary-button save-button" data-action="transfer-member" data-id="${modal.data.id}">转让空间所有权</button><button class="danger-button" data-action="remove-member" data-id="${modal.data.id}" style="margin-top:5px">移出空间</button>`
+        };
+        modalRoot.innerHTML = `<div class="modal-layer" data-action="close-modal"><div class="modal-card paper-card" data-modal-card>${wrappers[modal.type]()}</div></div>`;
+      }
+
+      function confirmAction(title, message, onConfirm, confirmText = "确认") {
+        openModal("confirm", { title, message, onConfirm, confirmText });
+      }
+
+      function completeItem(item) {
+        const completing = item.status === "pending";
+        item.status = completing ? "completed" : "pending";
+        item.completedAt = completing ? "2026-08-09 16:40" : "";
+        item.completerId = completing ? state.user.id : "";
+        if (completing) state.reminders.forEach((entry) => { if (entry.itemId === item.id && ["pending_confirmation", "scheduled"].includes(entry.status)) entry.status = "cancelled"; });
+        state.activities.unshift({ id: id("act"), actorId: state.user.id, action: completing ? "完成了" : "重新打开了", targetId: item.id, at: "2026-08-09 16:40" });
+        saveState(); render(); showToast(completing ? "已经收进完成档案" : "重新放回清单");
+      }
+
+      app.addEventListener("input", (event) => {
+        if (event.target.id === "item-note") document.getElementById("note-count").textContent = `${event.target.value.length} / 500`;
+      });
+
+      document.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-action], [data-nav]");
+        if (!target) return;
+        if (target.classList.contains("modal-layer") && event.target.closest("[data-modal-card]")) return;
+        const nav = target.dataset.nav;
+        if (nav) { navigate(nav); return; }
+        const action = target.dataset.action;
+        const targetId = target.dataset.id;
+
+        if (action === "back") { back(target.dataset.fallback); return; }
+        if (action === "close-modal") { closeModal(); return; }
+        if (action === "create-space") { openModal("create-space"); return; }
+        if (action === "select-space") { state.currentSpaceId = targetId; state.currentListId = listsForSpace(targetId)[0].id; saveState(); render(); return; }
+        if (action === "open-list") { state.currentListId = targetId; saveState(); navigate("list", { id: targetId }); return; }
+        if (action === "open-item") { state.currentItemId = targetId; saveState(); navigate("item-detail", { id: targetId }); return; }
+        if (action === "new-item") { state.editingItemId = ""; saveState(); navigate("item-edit"); return; }
+        if (action === "edit-item") { state.editingItemId = targetId; saveState(); navigate("item-edit", { id: targetId }); return; }
+        if (action === "select-editor-list") { document.getElementById("item-list").value = targetId; document.querySelectorAll(".collection-option").forEach((entry) => { const selected = entry.dataset.id === targetId; entry.classList.toggle("selected", selected); entry.setAttribute("aria-checked", String(selected)); }); return; }
+        if (action === "toggle-complete") { completeItem(itemById(targetId)); return; }
+        if (action === "reminder-modal") { openModal("reminder"); return; }
+        if (action === "filter-completed") { state.completedFilter = targetId; saveState(); render(); return; }
+        if (action === "select-date") { state.selectedDate = target.dataset.date; saveState(); render(); return; }
+        if (action === "month-prev" || action === "month-next") { const [year, month] = state.calendarMonth.split("-").map(Number); const date = new Date(year, month - 1 + (action === "month-next" ? 1 : -1), 1); state.calendarMonth = `${date.getFullYear()}-${pad(date.getMonth() + 1)}`; state.selectedDate = `${state.calendarMonth}-01`; saveState(); render(); return; }
+        if (action === "activity-target") { const item = itemById(targetId); item ? navigate("item-detail", { id: item.id }) : navigate("space-settings"); return; }
+        if (action === "preview-invite") { navigate("invite"); return; }
+        if (action === "new-invite") { showToast("已经换成一张新的 7 天邀请卡"); return; }
+        if (action === "member-menu" && targetId !== currentSpace().ownerId) { openModal("member", { id: targetId }); return; }
+        if (action === "name-modal") { openModal("name"); return; }
+        if (action === "privacy") { openModal("info", { eyebrow: "YOUR DATA", title: "你的数据边界", message: "个人空间永久私密；共享空间仅有效成员可见；协作变化只在小程序内展示；微信提醒必须由接收人亲自确认。" }); return; }
+        if (action === "share-reminder") { showToast("原型：已生成提醒确认卡"); return; }
+        if (action === "profile-space") { state.currentSpaceId = targetId; state.currentListId = listsForSpace(targetId)[0].id; saveState(); navigate("home"); return; }
+        if (action === "restore-item") { itemById(targetId).deleted = false; saveState(); render(); showToast("事项已恢复"); return; }
+        if (action === "restore-space") { const index = state.deletedSpaces.findIndex((entry) => entry.id === targetId); if (index >= 0) state.spaces.push(state.deletedSpaces.splice(index, 1)[0]); saveState(); render(); showToast("空间已恢复"); return; }
+
+        if (action === "save-item") {
+          const form = document.getElementById("item-form"); const title = document.getElementById("item-title").value.trim();
+          if (!title) { showToast("先写下想做的事"); return; }
+          const editId = form.dataset.editId; const existing = editId ? itemById(editId) : null;
+          if (existing) { existing.title = title; existing.listId = document.getElementById("item-list").value; existing.note = document.getElementById("item-note").value.trim(); existing.planDate = document.getElementById("item-date").value; state.currentItemId = existing.id; }
+          else { const next = { id: id("item"), spaceId: state.currentSpaceId, listId: document.getElementById("item-list").value, title, note: document.getElementById("item-note").value.trim(), planDate: document.getElementById("item-date").value, status: "pending", creatorId: state.user.id, createdAt: "2026-08-09 16:40", completedAt: "", completerId: "", deleted: false }; state.items.unshift(next); state.currentItemId = next.id; state.activities.unshift({ id: id("act"), actorId: state.user.id, action: "记下了", targetId: next.id, at: "2026-08-09 16:40" }); }
+          saveState(); navigate("item-detail", { id: state.currentItemId }); showToast("已经记下"); return;
+        }
+
+        if (action === "delete-item") { confirmAction("移到回收站？", "30 天内空间所有者仍可恢复，未发送提醒会立即取消。", () => { const item = itemById(targetId); item.deleted = true; state.reminders.forEach((entry) => { if (entry.itemId === targetId && ["pending_confirmation", "scheduled"].includes(entry.status)) entry.status = "cancelled"; }); saveState(); navigate("list", { id: item.listId }); showToast("已移到回收站"); }); return; }
+        if (action === "delete-space") { confirmAction("删除整个共享空间？", "所有成员会立即失去访问入口，你可以在“我的”页面中于 30 天内恢复。", () => { const space = currentSpace(); state.spaces = state.spaces.filter((entry) => entry.id !== space.id); state.deletedSpaces.push(space); state.currentSpaceId = state.spaces[0].id; state.currentListId = listsForSpace()[0].id; saveState(); navigate("profile"); showToast("共享空间已删除"); }, "删除空间"); return; }
+        if (action === "account-delete") { openModal("info", { eyebrow: "DEMO ONLY", title: "原型不会真的注销账号", message: "正式产品中，注销会删除个人空间和个人资料；共享历史会匿名保留为“已注销成员”，且操作不可恢复。" }); return; }
+        if (action === "join-space") { const name = document.getElementById("join-name").value.trim(); if (!name) { showToast("先输入一个称呼"); return; } showToast(`原型：${name} 已加入空间`); setTimeout(() => navigate("home"), 500); return; }
+        if (action === "confirm-reminder") { const reminder = state.reminders.find((entry) => entry.id === targetId); reminder.status = "scheduled"; saveState(); render(); showToast("提醒已启用"); return; }
+        if (action === "decline-reminder") { const reminder = state.reminders.find((entry) => entry.id === targetId); reminder.status = "declined"; saveState(); render(); showToast("没有启用这次提醒"); return; }
+        if (action === "cancel-reminder") { const reminder = state.reminders.find((entry) => entry.id === targetId); reminder.status = "cancelled"; saveState(); render(); showToast("这次提醒已取消"); return; }
+
+        if (action === "confirm-space") { const name = document.getElementById("space-name").value.trim(); if (!name) { showToast("先写空间名称"); return; } const spaceId = id("space"); state.spaces.push({ id: spaceId, name, type: "shared", ownerId: state.user.id, memberIds: [state.user.id] }); FIXED_CATEGORIES.forEach((category, index) => state.lists.push({ ...category, id: id("list"), spaceId, sort: index })); state.currentSpaceId = spaceId; state.currentListId = listsForSpace(spaceId)[0].id; saveState(); closeModal(); render(); showToast("共享空间已创建"); return; }
+        if (action === "confirm-name") { const name = document.getElementById("profile-name").value.trim(); if (!name) { showToast("称呼不能为空"); return; } state.user.name = name; state.user.initial = name.slice(0, 1); const me = member(state.user.id); me.name = name; me.initial = state.user.initial; saveState(); closeModal(); render(); showToast("称呼已更新"); return; }
+        if (action === "save-reminder") { const recipients = [...document.querySelectorAll('input[name="recipient"]:checked')].map((entry) => entry.value); if (!recipients.length) { showToast("至少选择一位接收人"); return; } const date = document.getElementById("reminder-date").value; const time = document.getElementById("reminder-time").value; recipients.forEach((recipientId) => state.reminders.push({ id: id("reminder"), itemId: currentItem().id, proposerId: state.user.id, recipientId, scheduledAt: `${date} ${time}`, status: recipientId === state.user.id ? "scheduled" : "pending_confirmation" })); saveState(); closeModal(); render(); showToast(recipients.some((entry) => entry !== state.user.id) ? "已提出提醒，等待对方确认" : "提醒已启用"); return; }
+        if (action === "transfer-member") { currentSpace().ownerId = targetId; saveState(); closeModal(); render(); showToast("空间所有权已转让"); return; }
+        if (action === "remove-member") { const space = currentSpace(); space.memberIds = space.memberIds.filter((entry) => entry !== targetId); state.reminders.forEach((entry) => { if (entry.recipientId === targetId && ["scheduled", "pending_confirmation"].includes(entry.status)) entry.status = "cancelled"; }); saveState(); closeModal(); render(); showToast("成员已移出空间"); return; }
+        if (action === "confirm-generic") { const callback = modal.data.onConfirm; closeModal(); if (callback) callback(); }
+      });
+
+      tabbar.addEventListener("click", (event) => { const button = event.target.closest("[data-nav]"); if (button) navigate(button.dataset.nav); });
+      window.addEventListener("hashchange", render);
+
+      Object.entries(PAGE_LABELS).forEach(([value, label]) => { const option = document.createElement("option"); option.value = value; option.textContent = label; pageJump.appendChild(option); });
+      pageJump.addEventListener("change", () => navigate(pageJump.value));
+      document.getElementById("reset-demo").addEventListener("click", () => { state = clone(defaultState); saveState(); navigate("home"); closeModal(); render(); showToast("演示数据已重置"); });
+
+      if (!location.hash) location.hash = "/home";
+      else render();
+    })();
+  </script>
+</body>
+</html>

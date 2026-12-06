@@ -1,0 +1,82 @@
+.archive-heading {
+  margin: 14rpx 0 36rpx;
+}
+
+.archive-heading .display-title {
+  margin: 10rpx 0 15rpx;
+}
+
+.filter-strip {
+  width: calc(100% + 64rpx);
+  margin: 0 -32rpx 40rpx;
+  white-space: nowrap;
+}
+
+.filter-strip__inner {
+  display: inline-flex;
+  gap: 12rpx;
+  padding: 0 32rpx;
+}
+
+.filter-chip {
+  padding: 14rpx 22rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 999rpx;
+  color: var(--muted);
+}
+
+.filter-chip--active {
+  background: var(--ink);
+  color: var(--paper-light);
+}
+
+.archive-group {
+  margin-bottom: 48rpx;
+}
+
+.archive-group__label {
+  margin-bottom: 18rpx;
+  color: var(--cinnabar);
+  font-family: "Courier New", monospace;
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+}
+
+.archive-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  width: 100%;
+  margin-bottom: 14rpx;
+  padding: 26rpx;
+  text-align: left;
+}
+
+.archive-entry__stamp {
+  width: 66rpx;
+  height: 66rpx;
+  margin-right: 20rpx;
+  grid-row: 1 / 3;
+  border: 2rpx solid var(--moss);
+  border-radius: 50%;
+  color: var(--moss);
+  font-size: 30rpx;
+  line-height: 62rpx;
+  text-align: center;
+}
+
+.archive-entry__title {
+  font-family: "Songti SC", serif;
+  font-size: 31rpx;
+  font-weight: 700;
+}
+
+.archive-entry__body .muted,
+.archive-entry__date {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+}
+
+.archive-entry__date {
+  grid-column: 2;
+  color: var(--cinnabar);
+}

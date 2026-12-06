@@ -1,0 +1,67 @@
+<view class="page-shell editor-page">
+  <view wx:if="{{loading}}" class="loading-text">正在铺开一张新纸…</view>
+  <block wx:else>
+    <view class="editor-heading">
+      <text class="eyebrow">A SMALL WISH</text>
+      <view class="display-title">记下一件<br />想做的事。</view>
+      <view class="muted">写得简单一点，未来的你自然会明白。</view>
+    </view>
+
+    <view class="editor-form paper-card">
+      <label class="field-label">事项标题 *</label>
+      <input
+        class="title-input"
+        value="{{title}}"
+        maxlength="40"
+        placeholder="例如：去海边看一次日出"
+        bindinput="updateTitle"
+        focus
+      />
+
+      <label class="field-label field-label--spaced">放进哪一本清单</label>
+      <view class="collection-picker-grid">
+        <button
+          wx:for="{{lists}}"
+          wx:key="_id"
+          class="collection-option collection-visual--{{item.category}} {{index === listIndex ? 'collection-option--selected' : ''}}"
+          data-index="{{index}}"
+          bindtap="selectList"
+        >
+          <image class="collection-option__sticker" src="/assets/categories/{{item.category}}.png" mode="aspectFit" />
+          <text class="collection-option__verb">{{item.verb}}</text>
+          <text wx:if="{{index === listIndex}}" class="collection-option__check">已选</text>
+          <text class="collection-option__name">{{item.name}}</text>
+          <text class="collection-option__hint">{{item.hint}}</text>
+        </button>
+      </view>
+
+      <label class="field-label field-label--spaced">简短说明</label>
+      <textarea
+        class="field-textarea"
+        value="{{note}}"
+        maxlength="500"
+        placeholder="为什么想做、想和谁一起，或者留下一句给未来的话…"
+        bindinput="updateNote"
+      />
+      <view class="character-count">{{note.length}} / 500</view>
+
+      <view class="date-field">
+        <view>
+          <label class="field-label">计划日期（可选）</label>
+          <view class="muted date-field__hint">这是期待，不是截止日期。</view>
+        </view>
+        <button wx:if="{{hasPlanDate}}" class="text-button" bindtap="clearPlanDate">清除</button>
+      </view>
+      <picker mode="date" value="{{planDate}}" bindchange="selectPlanDate">
+        <view class="field-picker picker-value">
+          <text>{{hasPlanDate ? planDate : '等想好以后再安排'}}</text>
+          <text>日历 ↗</text>
+        </view>
+      </picker>
+    </view>
+
+    <button class="primary-button save-button" loading="{{saving}}" disabled="{{saving}}" bindtap="save">
+      {{itemId ? '保存修改' : '把它收进清单'}}
+    </button>
+  </block>
+</view>

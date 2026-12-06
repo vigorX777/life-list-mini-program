@@ -1,0 +1,149 @@
+.calendar-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 12rpx 0 34rpx;
+}
+
+.calendar-heading .display-title {
+  margin: 8rpx 0 5rpx;
+}
+
+.calendar-heading__space {
+  padding: 12rpx 0;
+  color: var(--cinnabar);
+}
+
+.calendar {
+  padding: 24rpx 20rpx 28rpx;
+}
+
+.calendar__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8rpx 18rpx;
+  border-bottom: 1rpx solid var(--line);
+  font-family: "Courier New", monospace;
+  font-size: 22rpx;
+}
+
+.calendar__nav {
+  width: 72rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+}
+
+.weekday-grid,
+.day-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekday-grid {
+  padding: 18rpx 0 8rpx;
+  color: var(--muted);
+  font-size: 18rpx;
+  text-align: center;
+}
+
+.day {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 86rpx;
+  border-radius: 50%;
+  font-family: "Songti SC", serif;
+  font-size: 25rpx;
+  line-height: 64rpx;
+}
+
+.day--outside {
+  opacity: 0.28;
+}
+
+.day--today {
+  color: var(--cinnabar);
+  font-weight: 700;
+}
+
+.day--selected {
+  background: var(--ink);
+  color: var(--paper-light);
+}
+
+.day__marks {
+  position: absolute;
+  left: 50%;
+  bottom: 13rpx;
+  display: flex;
+  gap: 4rpx;
+  transform: translateX(-50%);
+}
+
+.day__mark {
+  width: 5rpx;
+  height: 5rpx;
+  border-radius: 50%;
+  background: var(--cinnabar);
+}
+
+.agenda-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 58rpx 0 22rpx;
+}
+
+.agenda-heading__date {
+  margin-top: 5rpx;
+  font-family: "Courier New", monospace;
+  font-size: 32rpx;
+}
+
+.agenda-list {
+  display: flex;
+  gap: 14rpx;
+  flex-direction: column;
+}
+
+.agenda-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 24rpx;
+  text-align: left;
+}
+
+.agenda-item__time {
+  width: 56rpx;
+  height: 56rpx;
+  margin-right: 20rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 50%;
+  color: var(--cinnabar);
+  font-family: "Courier New", monospace;
+  font-size: 20rpx;
+  line-height: 56rpx;
+  text-align: center;
+}
+
+.agenda-item__body {
+  min-width: 0;
+  flex: 1;
+  font-family: "Songti SC", serif;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.agenda-item__body .muted {
+  margin-top: 5rpx;
+  font-family: "PingFang SC", sans-serif;
+  font-size: 20rpx;
+  font-weight: 400;
+}
+
+.agenda-item__arrow {
+  color: var(--cinnabar);
+}

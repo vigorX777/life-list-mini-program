@@ -1,0 +1,96 @@
+.invite-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.invite-letter {
+  position: relative;
+  padding: 48rpx 36rpx 38rpx;
+  border-radius: 8rpx;
+}
+
+.invite-letter__title {
+  margin-top: 18rpx;
+  font-family: "Songti SC", serif;
+  font-size: 46rpx;
+  font-weight: 700;
+  line-height: 1.32;
+}
+
+.invite-letter__space {
+  margin-top: 52rpx;
+  padding-top: 26rpx;
+  border-top: 1rpx solid var(--line);
+  font-family: "Songti SC", serif;
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.invite-letter__from {
+  margin-top: 7rpx;
+  color: var(--cinnabar);
+  font-size: 22rpx;
+}
+
+.invite-letter__seal {
+  position: absolute;
+  right: 38rpx;
+  top: 210rpx;
+  width: 90rpx;
+  height: 90rpx;
+  border: 4rpx solid var(--cinnabar);
+  border-radius: 50%;
+  color: var(--cinnabar);
+  font-family: "Songti SC", serif;
+  font-size: 38rpx;
+  line-height: 82rpx;
+  text-align: center;
+  transform: rotate(9deg);
+}
+
+.invite-letter__notice {
+  margin-top: 38rpx;
+  padding: 22rpx;
+  background: rgba(83, 107, 82, 0.08);
+  color: var(--muted);
+  font-size: 21rpx;
+  line-height: 1.65;
+}
+
+.join-form {
+  margin-top: 28rpx;
+}
+
+.join-form .primary-button {
+  width: 100%;
+  margin-top: 18rpx;
+}
+
+.join-form .text-button {
+  width: 100%;
+  margin-top: 10rpx;
+}
+
+.invalid-invite {
+  padding: 52rpx 36rpx;
+  text-align: center;
+}
+
+.invalid-invite__mark {
+  display: block;
+  color: var(--cinnabar);
+  font-family: "Songti SC", serif;
+  font-size: 80rpx;
+}
+
+.invalid-invite .display-title {
+  margin: 12rpx 0 18rpx;
+  font-size: 46rpx;
+}
+
+.invalid-invite .primary-button {
+  width: 100%;
+  margin-top: 36rpx;
+}
+

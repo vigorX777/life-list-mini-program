@@ -1,0 +1,70 @@
+<view class="page-shell calendar-page">
+  <view wx:if="{{error}}" class="error-banner">{{error}}</view>
+  <view wx:if="{{loading}}" class="loading-text">正在翻日历…</view>
+
+  <block wx:elif="{{currentSpace}}">
+    <view class="calendar-heading">
+      <view>
+        <text class="eyebrow">PLANS, NOT DEADLINES</text>
+        <view class="display-title">{{monthName}}</view>
+        <view class="muted">{{year}} · {{currentSpace.name}}</view>
+      </view>
+      <button class="calendar-heading__space" bindtap="goHome">换空间 ↗</button>
+    </view>
+
+    <view class="calendar paper-card">
+      <view class="calendar__toolbar">
+        <button class="calendar__nav" bindtap="previousMonth">←</button>
+        <text>{{year}} / {{month + 1}}</text>
+        <button class="calendar__nav" bindtap="nextMonth">→</button>
+      </view>
+      <view class="weekday-grid">
+        <text wx:for="{{weekdays}}" wx:key="*this">{{item}}</text>
+      </view>
+      <view class="day-grid">
+        <button
+          wx:for="{{cells}}"
+          wx:key="key"
+          class="day {{item.currentMonth ? '' : 'day--outside'}} {{item.today ? 'day--today' : ''}} {{item.key === selectedDate ? 'day--selected' : ''}}"
+          data-date="{{item.key}}"
+          bindtap="selectDate"
+        >
+          <text>{{item.day}}</text>
+          <view wx:if="{{item.count}}" class="day__marks">
+            <text class="day__mark" wx:for="{{item.count > 3 ? 3 : item.count}}" wx:key="*this"></text>
+          </view>
+        </button>
+      </view>
+    </view>
+
+    <view class="agenda-heading">
+      <view>
+        <text class="eyebrow">SELECTED DATE</text>
+        <view class="agenda-heading__date">{{selectedDate}}</view>
+      </view>
+      <text class="muted">{{selectedItems.length}} 件期待</text>
+    </view>
+
+    <view wx:if="{{selectedItems.length}}" class="agenda-list">
+      <button
+        wx:for="{{selectedItems}}"
+        wx:key="_id"
+        class="agenda-item paper-card"
+        data-id="{{item._id}}"
+        bindtap="openItem"
+      >
+        <text class="agenda-item__time">{{index + 1}}</text>
+        <view class="agenda-item__body">
+          <view>{{item.title}}</view>
+          <view class="muted">{{item.listName}}</view>
+        </view>
+        <text class="agenda-item__arrow">↗</text>
+      </button>
+    </view>
+    <view wx:else class="empty-state paper-card">
+      <text class="empty-state__mark">□</text>
+      <view>这一天还没有安排</view>
+      <view class="muted">空白也是生活的一部分。</view>
+    </view>
+  </block>
+</view>

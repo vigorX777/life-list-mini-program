@@ -1,0 +1,55 @@
+<view class="page-shell reminders-page">
+  <view wx:if="{{error}}" class="error-banner">{{error}}</view>
+  <view class="reminders-heading">
+    <text class="eyebrow">A GENTLE NUDGE</text>
+    <view class="display-title">提醒中心</view>
+    <view class="muted">别人可以提出时间，但只有你能决定是否接收微信通知。</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-text">正在检查提醒…</view>
+  <block wx:else>
+    <view wx:if="{{incoming.length}}" class="reminder-section">
+      <view class="reminder-section__title">等待你确认</view>
+      <view
+        wx:for="{{incoming}}"
+        wx:key="_id"
+        class="reminder-card reminder-card--incoming paper-card {{item.targeted ? 'reminder-card--targeted' : ''}}"
+      >
+        <view class="reminder-card__topline">{{item.spaceName}} · {{item.proposerName}} 提出</view>
+        <button class="reminder-card__title" data-id="{{item.itemId}}" bindtap="openItem">{{item.itemTitle}} ↗</button>
+        <view class="reminder-card__time">{{item.scheduledAtLabel}}</view>
+        <view class="reminder-card__actions">
+          <button class="secondary-button" data-id="{{item._id}}" bindtap="decline">暂不提醒</button>
+          <button class="primary-button" data-id="{{item._id}}" bindtap="confirm">确认并授权</button>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{scheduled.length}}" class="reminder-section">
+      <view class="reminder-section__title">已经启用</view>
+      <view wx:for="{{scheduled}}" wx:key="_id" class="reminder-card paper-card">
+        <view class="reminder-card__topline">{{item.spaceName}}</view>
+        <button class="reminder-card__title" data-id="{{item.itemId}}" bindtap="openItem">{{item.itemTitle}} ↗</button>
+        <view class="reminder-card__time">{{item.scheduledAtLabel}}</view>
+        <button class="cancel-reminder" data-id="{{item._id}}" bindtap="cancel">取消这次提醒</button>
+      </view>
+    </view>
+
+    <view wx:if="{{outgoing.length}}" class="reminder-section">
+      <view class="reminder-section__title">等待别人确认</view>
+      <view wx:for="{{outgoing}}" wx:key="_id" class="reminder-card paper-card">
+        <view class="reminder-card__topline">提醒 {{item.recipientName}}</view>
+        <button class="reminder-card__title" data-id="{{item.itemId}}" bindtap="openItem">{{item.itemTitle}} ↗</button>
+        <view class="reminder-card__time">{{item.scheduledAtLabel}}</view>
+        <button class="share-reminder" open-type="share" data-reminder-id="{{item._id}}">转发确认卡给对方 ↗</button>
+      </view>
+    </view>
+
+    <view wx:if="{{!incoming.length && !scheduled.length && !outgoing.length}}" class="empty-state paper-card">
+      <text class="empty-state__mark">◷</text>
+      <view>没有等待处理的提醒</view>
+      <view class="muted">提醒只是轻轻推一下，不是催促。</view>
+    </view>
+  </block>
+</view>
+

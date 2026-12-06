@@ -1,0 +1,18 @@
+{
+  "appid": "touristappid",
+  "projectname": "life-list-mini-program",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "miniprogram/",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "coverView": true,
+    "useStaticServer": true,
+    "minifyWXSS": true,
+    "minifyWXML": true
+  },
+  "condition": {},
+  "libVersion": "3.17.1"
+}

@@ -1,0 +1,203 @@
+page {
+  --paper: #f2ecdf;
+  --paper-light: #fbf7ee;
+  --ink: #25231f;
+  --muted: #777064;
+  --line: rgba(37, 35, 31, 0.14);
+  --cinnabar: #b8442f;
+  --moss: #536b52;
+  --mustard: #ca9d49;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-size: 28rpx;
+}
+
+view,
+text,
+button,
+input,
+textarea,
+picker {
+  box-sizing: border-box;
+}
+
+view,
+button,
+input,
+textarea,
+picker {
+  min-width: 0;
+}
+
+button {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  line-height: 1.4;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+button::after {
+  border: 0;
+}
+
+.page-shell {
+  width: 100%;
+  min-height: 100vh;
+  padding: 40rpx 40rpx 180rpx;
+  overflow-x: hidden;
+  background:
+    linear-gradient(rgba(83, 107, 82, 0.045) 1rpx, transparent 1rpx),
+    var(--paper);
+  background-size: 100% 48rpx;
+}
+
+.display-title {
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 64rpx;
+  font-weight: 700;
+  letter-spacing: -3rpx;
+  line-height: 1.08;
+}
+
+.eyebrow {
+  color: var(--cinnabar);
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: 5rpx;
+  text-transform: uppercase;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.paper-card {
+  position: relative;
+  overflow: hidden;
+  border: 1rpx solid var(--line);
+  border-radius: 6rpx 24rpx 6rpx 6rpx;
+  background: rgba(251, 247, 238, 0.94);
+  box-shadow: 0 16rpx 38rpx rgba(61, 50, 34, 0.07);
+}
+
+.primary-button,
+.secondary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 84rpx;
+  padding: 0 30rpx;
+  border-radius: 999rpx;
+  line-height: 1.2;
+  text-align: center;
+  font-weight: 700;
+}
+
+.primary-button {
+  background: var(--ink);
+  color: var(--paper-light);
+}
+
+.secondary-button {
+  border: 1rpx solid var(--line);
+  background: var(--paper-light);
+}
+
+.text-button {
+  min-height: auto;
+  padding: 10rpx 0;
+  border-radius: 0;
+  color: var(--cinnabar);
+  text-align: center;
+  font-weight: 700;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 14rpx;
+  color: var(--muted);
+  font-size: 22rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+
+.field-input,
+.field-textarea,
+.field-picker {
+  display: block;
+  width: 100%;
+  padding: 24rpx 26rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 10rpx;
+  background: var(--paper-light);
+  color: var(--ink);
+}
+
+.field-input,
+.field-picker {
+  height: 88rpx;
+}
+
+.field-textarea {
+  height: 220rpx;
+  line-height: 1.65;
+}
+
+.empty-state {
+  padding: 84rpx 40rpx;
+  text-align: center;
+}
+
+.empty-state__mark {
+  display: block;
+  margin-bottom: 18rpx;
+  color: var(--mustard);
+  font-family: "Songti SC", serif;
+  font-size: 72rpx;
+}
+
+.error-banner,
+.setup-banner {
+  margin-bottom: 28rpx;
+  padding: 24rpx 28rpx;
+  border-left: 8rpx solid var(--cinnabar);
+  background: rgba(251, 247, 238, 0.96);
+  line-height: 1.55;
+}
+
+.loading-text {
+  padding: 120rpx 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.bottom-action {
+  position: fixed;
+  right: 32rpx;
+  bottom: 150rpx;
+  z-index: 8;
+  width: 112rpx;
+  min-width: 112rpx;
+  max-width: 112rpx;
+  height: 112rpx;
+  min-height: 112rpx;
+  max-height: 112rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--cinnabar);
+  color: #fff8ec;
+  font-family: "Songti SC", serif;
+  font-size: 58rpx;
+  line-height: 1;
+  text-align: center;
+  box-shadow: 0 18rpx 38rpx rgba(184, 68, 47, 0.28);
+}

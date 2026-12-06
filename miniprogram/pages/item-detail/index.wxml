@@ -1,0 +1,90 @@
+<view class="page-shell detail-page">
+  <view wx:if="{{error}}" class="error-banner">{{error}}</view>
+  <view wx:if="{{loading}}" class="loading-text">正在找到这页记录…</view>
+
+  <block wx:elif="{{item}}">
+    <view class="detail-ticket paper-card {{item.status === 'completed' ? 'detail-ticket--completed' : ''}}">
+      <view class="detail-ticket__topline">
+        <text>{{item.listName}}</text>
+        <text>{{item.status === 'completed' ? 'COMPLETED' : 'TO BE LIVED'}}</text>
+      </view>
+      <view class="detail-ticket__title">{{item.title}}</view>
+      <view wx:if="{{item.note}}" class="detail-ticket__note">{{item.note}}</view>
+      <view class="detail-ticket__date">
+        <text class="detail-ticket__date-label">期待日期</text>
+        <text>{{item.planDateLabel}}</text>
+      </view>
+      <view class="detail-ticket__stamp">{{item.status === 'completed' ? '已完成' : '未完待续'}}</view>
+    </view>
+
+    <view class="detail-actions">
+      <button class="primary-button" bindtap="toggleComplete">
+        {{item.status === 'completed' ? '重新放回清单' : '标记已经完成'}}
+      </button>
+      <button class="secondary-button" bindtap="editItem">编辑记录</button>
+    </view>
+
+    <view class="detail-section">
+      <view class="detail-section__heading">
+        <view>
+          <text class="eyebrow">REMINDERS</text>
+          <view class="detail-section__title">提醒</view>
+        </view>
+        <button wx:if="{{item.status !== 'completed'}}" class="text-button" bindtap="openReminderDialog">设置提醒 ＋</button>
+      </view>
+
+      <view wx:if="{{reminders.length}}" class="reminder-list">
+        <view wx:for="{{reminders}}" wx:key="_id" class="reminder-row paper-card">
+          <view class="reminder-row__status reminder-row__status--{{item.status}}"></view>
+          <view class="reminder-row__body">
+            <view>{{item.recipientName}}</view>
+            <view class="muted">{{item.scheduledAtLabel}}</view>
+          </view>
+          <text class="reminder-row__tag">{{item.statusLabel}}</text>
+        </view>
+      </view>
+      <view wx:else class="detail-section__empty">还没有设置提醒。给未来一个轻轻的提示，不必催促。</view>
+    </view>
+
+    <view class="detail-section metadata-section">
+      <text class="eyebrow">RECORD</text>
+      <view class="metadata-row"><text class="metadata-row__label">记录人</text><text>{{item.creatorName}}</text></view>
+      <view class="metadata-row"><text class="metadata-row__label">记录时间</text><text>{{item.createdAtLabel}}</text></view>
+      <view wx:if="{{item.completedAt}}" class="metadata-row"><text class="metadata-row__label">完成人</text><text>{{item.completerName}}</text></view>
+      <view wx:if="{{item.completedAt}}" class="metadata-row"><text class="metadata-row__label">完成时间</text><text>{{item.completedAtLabel}}</text></view>
+    </view>
+
+    <button class="delete-button" bindtap="deleteItem">移到回收站</button>
+  </block>
+
+  <view wx:if="{{showReminderDialog}}" class="dialog-mask" bindtap="closeReminderDialog">
+    <view class="reminder-dialog paper-card" catchtap="noop">
+      <text class="eyebrow">ONE-TIME REMINDER</text>
+      <view class="reminder-dialog__title">到时候，提醒谁？</view>
+
+      <view class="reminder-dialog__time">
+        <picker mode="date" value="{{reminderDate}}" bindchange="updateReminderDate">
+          <view class="field-picker">{{reminderDate}}</view>
+        </picker>
+        <picker mode="time" value="{{reminderTime}}" bindchange="updateReminderTime">
+          <view class="field-picker">{{reminderTime}}</view>
+        </picker>
+      </view>
+
+      <label class="field-label reminder-dialog__label">接收人</label>
+      <checkbox-group bindchange="updateRecipients">
+        <label wx:for="{{members}}" wx:key="userId" class="member-option">
+          <view class="member-option__avatar">{{item.initial}}</view>
+          <view class="member-option__name">{{item.displayName}}</view>
+          <checkbox value="{{item.userId}}" checked="{{item.checked}}" color="#b8442f" />
+        </label>
+      </checkbox-group>
+      <view class="reminder-dialog__hint">选择别人后，对方需要亲自确认并授权；确认前不会发送微信通知。</view>
+
+      <view class="reminder-dialog__actions">
+        <button class="secondary-button" bindtap="closeReminderDialog">取消</button>
+        <button class="primary-button" bindtap="saveReminder">保存提醒</button>
+      </view>
+    </view>
+  </view>
+</view>
